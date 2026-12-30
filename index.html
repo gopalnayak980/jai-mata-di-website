@@ -28,6 +28,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/3d.css">
+<!-- Three.js import map — bare specifier "three" ko CDN se map karta hai -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 
 <!-- Schema.org Structured Data -->
 <script type="application/ld+json">
@@ -104,6 +114,7 @@
       <a href="#" class="nav-link">Home</a>
       <a href="#products" class="nav-link">Products</a>
       <a href="#gallery" class="nav-link">Gallery</a>
+      <a href="#build" class="nav-link">Ghar Banta Dekhein</a>
       <a href="#why" class="nav-link">Why Us</a>
       <a href="#order" class="nav-link">Order Inquiry</a>
       <a href="#contact" class="nav-link">Contact</a>
@@ -130,6 +141,7 @@
       <li><a href="#" class="mobile-nav-link"><span>Home</span><span>→</span></a></li>
       <li><a href="#products" class="mobile-nav-link"><span>🧱 Products (Etta, Balu, Gitti)</span><span>→</span></a></li>
       <li><a href="#gallery" class="mobile-nav-link"><span>📷 Site Work &amp; Gallery</span><span>→</span></a></li>
+      <li><a href="#build" class="mobile-nav-link"><span>🏗️ Ghar Banta Dekhein (3D)</span><span>→</span></a></li>
       <li><a href="#why" class="mobile-nav-link"><span>★ Why Choose Us</span><span>→</span></a></li>
       <li><a href="#order" class="mobile-nav-link"><span>📝 Order Inquiry / Calculator</span><span>→</span></a></li>
       <li><a href="#contact" class="mobile-nav-link"><span>📍 Contact &amp; Location</span><span>→</span></a></li>
@@ -147,24 +159,19 @@
 
   <div class="wrap">
     <div class="hero-grid">
-      <!-- Left Column: Value Proposition & CTAs -->
       <div class="hero-content">
         <div class="hero-badge-eyebrow hero-anim-badge">
           <span>★</span> Established 2000 · Direct Site Delivery Across Barhi &amp; Hazaribagh
         </div>
-        
         <h1 class="hero-headline hero-anim-title">
           Strong Materials. <br><span class="terracotta">Reliable</span> <span class="gold">Supply.</span>
         </h1>
-
         <div class="hero-bilingual-tag hero-anim-tag">
           ईंट, बालू, गिट्टी — सीधे भट्ठे और क्रशर से आपके साइट तक
         </div>
-
         <p class="hero-description hero-anim-desc">
           Over 25 years of trusted supply for 1st-class Bricks (ईंट), screened River Sand (बालू), and crushed Stone Chips (गिट्टी). Quick dispatch in tractor and truck loads for your construction projects in Barhi, Hazaribagh, Chatra, Tilaiya &amp; Chouparan.
         </p>
-
         <div class="hero-actions hero-anim-actions">
           <a class="btn btn-wa-hero btn-lg" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Building%20Material%20(Etta/Balu/Gitti)%20ka%20order%20karna%20hai." target="_blank" rel="noopener">
             <span>💬</span> Order on WhatsApp
@@ -176,8 +183,6 @@
             <span>📞</span> Call 8292624319
           </a>
         </div>
-
-        <!-- Trust Indicators Bar -->
         <div class="hero-trust-bar hero-anim-trust">
           <div class="trust-item">
             <span class="trust-icon">✓</span>
@@ -203,7 +208,6 @@
         </div>
       </div>
 
-      <!-- Right Column: Authentic Materials Visual Showcase -->
       <div class="hero-showcase hero-anim-showcase">
         <div class="hero-showcase-card">
           <div class="showcase-header">
@@ -211,13 +215,11 @@
             <span class="showcase-live-badge">Ready for Dispatch</span>
           </div>
 
-          <!-- Main Featured Photo (Real Site Loading / Vehicles) -->
           <div class="showcase-main-media">
             <img src="assets/images/gallery/gallery-2.jpg" alt="Jai Mata Di direct site delivery tipper truck in Barhi" loading="eager" width="600" height="400">
             <div class="showcase-media-tag">📍 Barhi Yard · Direct Site Loading</div>
           </div>
 
-          <!-- 3-Product Authentic Preview Strip -->
           <div class="showcase-materials-strip">
             <a href="#products" class="material-tile" title="View Bricks (Etta)">
               <div class="material-tile-img">
@@ -244,7 +246,6 @@
             </a>
           </div>
 
-          <!-- Bottom Status Pill -->
           <div class="showcase-footer-pill">
             <span>⚡ <span class="bold">Direct Bhatta &amp; Crusher Rates</span></span>
             <span>Bulk &amp; Retail Supply</span>
@@ -257,7 +258,6 @@
 
 <section class="products-section" id="products" aria-label="Our Building Materials Catalog">
   <div class="wrap">
-    <!-- Section Header -->
     <div class="products-head-wrap scroll-reveal">
       <div class="products-head-text">
         <span class="section-tag">DELIVERY CHALLAN &amp; PRODUCT CATALOG · BARHI, HAZARIBAGH</span>
@@ -269,17 +269,13 @@
           Direct supply from verified brick kilns (भट्ठा) and hard-stone crushers (क्रशर). Bulk truckload and retail tractor deliveries across Barhi, Hazaribagh, Chatra, Tilaiya, and Chouparan with guaranteed quality and measurement.
         </p>
       </div>
-
       <div class="products-direct-badge">
         <span class="badge-label">Direct Supply Model</span>
         <span class="badge-value">Kiln &amp; Crusher to Site</span>
       </div>
     </div>
 
-    <!-- 3-Column Products Catalog Grid -->
     <div class="products-catalog-grid scroll-reveal-stagger">
-      
-      <!-- CARD 1: BRICKS (ईंट / ETTA) -->
       <article class="product-card" id="product-etta">
         <div class="product-card-media" onclick="openGallery('etta')" title="Click to view brick photos in full gallery">
           <img src="assets/images/products/etta.jpg" alt="1st class red clay bricks at Jai Mata Di yard" loading="lazy" width="400" height="240">
@@ -287,17 +283,14 @@
           <span class="product-category-pill">Bricks / ईंट</span>
           <div class="product-zoom-hint">📷 Click to View Photos (3)</div>
         </div>
-
         <div class="product-card-body">
           <div class="product-header-group">
             <h3 class="product-main-name">Red Clay Bricks (Etta)</h3>
             <div class="product-hindi-subtitle">मजबूत 1st-Class लाल ईंट</div>
           </div>
-
           <p class="product-brief-desc">
             Kiln-baked, high-density 1st-class red bricks with sharp edges, uniform size, and high compressive strength. Sourced directly from reputed local bhattas for clean masonry and structural stability.
           </p>
-
           <div class="product-specs-box">
             <div class="spec-row">
               <span class="spec-icon">✓</span>
@@ -308,7 +301,6 @@
               <span class="spec-content"><strong>Quality:</strong> Ringing metallic sound, deep red color, minimal water absorption.</span>
             </div>
           </div>
-
           <div class="product-units-wrap">
             <span class="units-title">Available Supply Units:</span>
             <div class="units-tags-flex">
@@ -318,7 +310,6 @@
               <span class="unit-tag">5,000+ Pcs (Truck)</span>
             </div>
           </div>
-
           <div class="product-card-actions">
             <a class="btn-product-wa" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Etta%20(Bricks)%20ka%20rate%20aur%20delivery%20order%20chahiye." target="_blank" rel="noopener" title="Order Etta on WhatsApp">
               <span>💬</span> Enquire on WhatsApp
@@ -333,7 +324,6 @@
         </div>
       </article>
 
-      <!-- CARD 2: RIVER SAND (बालू / BALU) -->
       <article class="product-card" id="product-balu">
         <div class="product-card-media" onclick="openGallery('balu')" title="Click to view sand photos in full gallery">
           <img src="assets/images/products/balu.jpg" alt="Screened construction-grade river sand" loading="lazy" width="400" height="240">
@@ -341,17 +331,14 @@
           <span class="product-category-pill">Sand / बालू</span>
           <div class="product-zoom-hint">📷 Click to View Photos (2)</div>
         </div>
-
         <div class="product-card-body">
           <div class="product-header-group">
             <h3 class="product-main-name">River Sand (Balu)</h3>
             <div class="product-hindi-subtitle">छनी हुई प्राकृतिक निर्माण बालू</div>
           </div>
-
           <p class="product-brief-desc">
             Naturally screened, clean river sand free from mud, silt, and pebbles. Specially selected to deliver superior bonding strength for mortar, brick joints, wall plastering, and RCC concrete casting.
           </p>
-
           <div class="product-specs-box">
             <div class="spec-row">
               <span class="spec-icon">✓</span>
@@ -362,7 +349,6 @@
               <span class="spec-content"><strong>Quality:</strong> Clean riverbed texture, optimal grain gradation, zero clay lumps.</span>
             </div>
           </div>
-
           <div class="product-units-wrap">
             <span class="units-title">Available Supply Units:</span>
             <div class="units-tags-flex">
@@ -371,7 +357,6 @@
               <span class="unit-tag">400+ CFT (Truck)</span>
             </div>
           </div>
-
           <div class="product-card-actions">
             <a class="btn-product-wa" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Balu%20(River%20Sand)%20ka%20rate%20aur%20delivery%20order%20chahiye." target="_blank" rel="noopener" title="Order Balu on WhatsApp">
               <span>💬</span> Enquire on WhatsApp
@@ -386,7 +371,6 @@
         </div>
       </article>
 
-      <!-- CARD 3: STONE CHIPS / GITTI (गिट्टी) -->
       <article class="product-card" id="product-gitti">
         <div class="product-card-media" onclick="openGallery('gitti')" title="Click to view stone chips photos in full gallery">
           <img src="assets/images/products/gitti.jpg" alt="Crushed stone chips aggregate pile for RCC casting" loading="lazy" width="400" height="240">
@@ -394,17 +378,14 @@
           <span class="product-category-pill">Aggregate / गिट्टी</span>
           <div class="product-zoom-hint">📷 Click to View Photos (3)</div>
         </div>
-
         <div class="product-card-body">
           <div class="product-header-group">
             <h3 class="product-main-name">Stone Chips (Gitti)</h3>
             <div class="product-hindi-subtitle">कठोर क्रशर गिट्टी (10mm / 20mm / 40mm)</div>
           </div>
-
           <p class="product-brief-desc">
             High compressive strength black hard-stone crushed aggregate. Uniformly graded in 10mm (RCC chips), 20mm (roof slab casting/columns), 40mm (road foundation), and crusher dust for long-lasting construction.
           </p>
-
           <div class="product-specs-box">
             <div class="spec-row">
               <span class="spec-icon">✓</span>
@@ -415,7 +396,6 @@
               <span class="spec-content"><strong>Grades:</strong> 10mm (chips), 20mm (standard RCC), 40mm (heavy foundation).</span>
             </div>
           </div>
-
           <div class="product-units-wrap">
             <span class="units-title">Available Supply Units:</span>
             <div class="units-tags-flex">
@@ -425,7 +405,6 @@
               <span class="unit-tag">Per Ton</span>
             </div>
           </div>
-
           <div class="product-card-actions">
             <a class="btn-product-wa" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Gitti%20(Stone%20Chips)%20ka%20rate%20aur%20delivery%20order%20chahiye." target="_blank" rel="noopener" title="Order Gitti on WhatsApp">
               <span>💬</span> Enquire on WhatsApp
@@ -439,10 +418,8 @@
           </div>
         </div>
       </article>
-
     </div>
 
-    <!-- Bottom Supply Assurance Ribbon -->
     <div class="products-guarantee-ribbon scroll-reveal">
       <div class="guarantee-col">
         <span class="guarantee-col-icon">🚚</span>
@@ -471,8 +448,6 @@
 
 <section class="gallery-showcase-section" id="gallery" aria-label="Real Materials and Site Work Showcase">
   <div class="wrap">
-    
-    <!-- Section Header -->
     <div class="gallery-head-wrap scroll-reveal">
       <div class="gallery-head-text">
         <span class="section-tag">LIVE STOCK &amp; DISPATCH GALLERY · BARHI YARD</span>
@@ -484,7 +459,6 @@
           Authentic photographs from our Barhi supply yard, verified brick kiln stacks, river sand loading, and heavy tipper dispatches directly to construction sites in Hazaribagh, Chatra, Tilaiya &amp; Chouparan.
         </p>
       </div>
-
       <div class="gallery-filter-chips">
         <button type="button" class="gallery-filter-btn active" onclick="openGallery('all')">📷 View All Photos (7)</button>
         <button type="button" class="gallery-filter-btn" onclick="openGallery('etta')">🧱 Bricks (Etta)</button>
@@ -493,10 +467,7 @@
       </div>
     </div>
 
-    <!-- 4-Card Rich Gallery Grid -->
     <div class="gallery-grid-modern scroll-reveal-stagger">
-      
-      <!-- Photo 1: Site Dispatch & Unloading -->
       <div class="gallery-card col-7" onclick="openGallery('all', 0)" title="Click to open photo in full view">
         <div class="gallery-card-media">
           <img src="assets/images/gallery/gallery-1.jpg" alt="Jai Mata Di construction site material unloading and supply in Barhi" loading="lazy" width="700" height="320">
@@ -513,7 +484,6 @@
         </div>
       </div>
 
-      <!-- Photo 2: Heavy Tipper Transport -->
       <div class="gallery-card col-5" onclick="openGallery('all', 1)" title="Click to open photo in full view">
         <div class="gallery-card-media">
           <img src="assets/images/gallery/gallery-2.jpg" alt="Direct site delivery tipper truck in Barhi" loading="lazy" width="500" height="320">
@@ -530,7 +500,6 @@
         </div>
       </div>
 
-      <!-- Photo 3: Stockyard & Material Piles -->
       <div class="gallery-card col-6" onclick="openGallery('all', 2)" title="Click to open photo in full view">
         <div class="gallery-card-media">
           <img src="assets/images/gallery/gallery-3.jpg" alt="Material stockyard with stone chips and aggregates" loading="lazy" width="600" height="260">
@@ -547,7 +516,6 @@
         </div>
       </div>
 
-      <!-- Photo 4: Kiln Brick Stacks -->
       <div class="gallery-card col-6" onclick="openGallery('all', 3)" title="Click to open photo in full view">
         <div class="gallery-card-media">
           <img src="assets/images/gallery/gallery-4.jpg" alt="Kiln baked 1st class bricks stack ready for supply" loading="lazy" width="600" height="260">
@@ -563,10 +531,8 @@
           </div>
         </div>
       </div>
-
     </div>
 
-    <!-- Gallery Bottom Note & CTA -->
     <div class="gallery-footer-note scroll-reveal">
       <div class="gallery-note-text">
         <span>✓</span>
@@ -576,14 +542,90 @@
         <span>📷</span> Open Full Gallery Lightbox
       </button>
     </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     3D BUILD EXPERIENCE — PHASE A (Scene 1: Arrival)
+     Lazy-mounted by assets/js/3d-init.js. Poster fallback if no WebGL.
+     ============================================================ -->
+<section id="build" class="build-showcase-section" aria-label="3D Ghar Banta Dekhein">
+  <div class="build-stage-wrap">
+
+    <canvas id="jmd3d-canvas" aria-label="3D scene: Jai Mata Di supply yard with tipper truck arriving"></canvas>
+
+    <div class="jmd3d-poster" style="background-image:url('assets/images/gallery/gallery-2.jpg');">
+      <div class="jmd3d-poster-copy">
+        <h3>Strong Materials. Reliable Supply.</h3>
+        <p>ईंट, बालू, गिट्टी — सीधे भट्ठे और क्रशर से आपके साइट तक। 3D view आपके डिवाइस पर उपलब्ध नहीं है, लेकिन नीचे ऑर्डर कैलकुलेटर से तुरंत कोटेशन लें।</p>
+      </div>
+    </div>
+
+    <div class="jmd3d-loader" role="status" aria-live="polite">
+      <div class="jmd3d-loader-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="jmd3d-loader-title">JAI MATA DI <span>3D</span></div>
+      <div class="jmd3d-loader-sub">Loading supply yard…</div>
+      <div class="jmd3d-loader-bar"><div class="jmd3d-loader-fill"></div></div>
+    </div>
+
+    <button type="button" class="jmd3d-skip" aria-label="Skip 3D experience">Skip 3D</button>
+
+    <!-- Phase B: construction HUD -->
+    <div class="jmd3d-hud">
+      <div class="jmd3d-glass jmd3d-reveal">
+        <span class="jmd3d-stage-tag">Stage 1 / 15</span>
+        <div class="jmd3d-stage-name">Plot Layout</div>
+        <div class="jmd3d-stage-sub">प्लॉट मार्किंग — Scroll to build your house</div>
+        <div class="jmd3d-progress"><div class="jmd3d-progress-fill" style="width:0%;"></div></div>
+        <button type="button" class="jmd3d-mat-chip" style="display:none;">ETTA</button>
+      </div>
+    </div>
+
+    <div class="jmd3d-stage-timeline" aria-label="Construction stages"></div>
+
+    <!-- Phase C: finished-house controls -->
+    <div class="jmd3d-daymode-toggle" role="group" aria-label="Time of day">
+      <button type="button" class="jmd3d-daymode-btn is-active" data-jmd3d-daymode="day">☀ Day</button>
+      <button type="button" class="jmd3d-daymode-btn" data-jmd3d-daymode="evening">🌆 Evening</button>
+      <button type="button" class="jmd3d-daymode-btn" data-jmd3d-daymode="night">🌙 Night</button>
+    </div>
+
+    <div class="jmd3d-beforeafter-wrap" aria-label="Before and after slider">
+      <span class="jmd3d-beforeafter-label">Before / After</span>
+      <input type="range" id="jmd3dBeforeAfter" min="0" max="1" step="0.01" value="1" aria-label="Before and after slider">
+    </div>
+        <button type="button" class="jmd3d-enter-walkthrough" id="jmd3dEnterWalkthrough">
+      <span>🚪</span> Ghar ke andar chaliye
+    </button>
+
+    <!-- Phase D: final CTA + stats (visible only in finished-house mode) -->
+    <div class="jmd3d-final-cta">
+      <div class="jmd3d-stats-row">
+        <div class="jmd3d-stat">
+          <span class="jmd3d-stat-num" data-jmd3d-count="25">0</span>
+          <span class="jmd3d-stat-label">Years Trust</span>
+        </div>
+        <div class="jmd3d-stat">
+          <span class="jmd3d-stat-num" data-jmd3d-count="5000">0</span>
+          <span class="jmd3d-stat-label">Sites Supplied</span>
+        </div>
+        <div class="jmd3d-stat">
+          <span class="jmd3d-stat-num" data-jmd3d-count="3">0</span>
+          <span class="jmd3d-stat-label">Core Materials</span>
+        </div>
+      </div>
+      <button type="button" class="jmd3d-final-cta-btn" id="jmd3dFinalCta">
+        <span>🧮</span> Apne ghar ka material hisaab lagaiye
+      </button>
+    </div>
 
   </div>
 </section>
 
 <section class="areas-modern-section" id="areas" aria-label="Delivery Areas & Supply Network">
   <div class="wrap">
-    
-    <!-- Section Header -->
     <div class="areas-head-wrap scroll-reveal">
       <span class="section-tag">SUPPLY COVERAGE · DIRECT VEHICLE DISPATCH</span>
       <h2 class="areas-main-title">Construction Material <span class="terracotta">Delivery</span></h2>
@@ -595,10 +637,7 @@
       </p>
     </div>
 
-    <!-- 5-Hub Responsive Grid -->
     <div class="areas-hub-grid scroll-reveal-stagger">
-      
-      <!-- Hub 1: Barhi -->
       <div class="area-hub-card hub-primary">
         <div class="area-card-top">
           <span class="area-pin-badge">📍 Base Supply Yard</span>
@@ -608,13 +647,10 @@
         </div>
         <div class="area-card-bottom">
           <div class="area-supply-pill"><span>🚚</span> Tractor &amp; Tipper Supply</div>
-          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Barhi%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">
-            WhatsApp for Barhi →
-          </a>
+          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Barhi%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">WhatsApp for Barhi →</a>
         </div>
       </div>
 
-      <!-- Hub 2: Hazaribagh -->
       <div class="area-hub-card">
         <div class="area-card-top">
           <span class="area-pin-badge">📍 District Supply</span>
@@ -624,13 +660,10 @@
         </div>
         <div class="area-card-bottom">
           <div class="area-supply-pill"><span>🚚</span> Truckload &amp; Tipper Supply</div>
-          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Hazaribagh%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">
-            WhatsApp for Hazaribagh →
-          </a>
+          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Hazaribagh%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">WhatsApp for Hazaribagh →</a>
         </div>
       </div>
 
-      <!-- Hub 3: Chatra -->
       <div class="area-hub-card">
         <div class="area-card-top">
           <span class="area-pin-badge">📍 Regional Supply</span>
@@ -640,13 +673,10 @@
         </div>
         <div class="area-card-bottom">
           <div class="area-supply-pill"><span>🚚</span> Bulk Truck &amp; Tipper</div>
-          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Chatra%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">
-            WhatsApp for Chatra →
-          </a>
+          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Chatra%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">WhatsApp for Chatra →</a>
         </div>
       </div>
 
-      <!-- Hub 4: Tilaiya -->
       <div class="area-hub-card">
         <div class="area-card-top">
           <span class="area-pin-badge">📍 Koderma Zone</span>
@@ -656,13 +686,10 @@
         </div>
         <div class="area-card-bottom">
           <div class="area-supply-pill"><span>🚚</span> Tractor &amp; Truck Supply</div>
-          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Tilaiya%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">
-            WhatsApp for Tilaiya →
-          </a>
+          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Tilaiya%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">WhatsApp for Tilaiya →</a>
         </div>
       </div>
 
-      <!-- Hub 5: Chouparan -->
       <div class="area-hub-card">
         <div class="area-card-top">
           <span class="area-pin-badge">📍 GT Road Corridor</span>
@@ -672,15 +699,11 @@
         </div>
         <div class="area-card-bottom">
           <div class="area-supply-pill"><span>🚚</span> Bulk &amp; Retail Supply</div>
-          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Chouparan%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">
-            WhatsApp for Chouparan →
-          </a>
+          <a class="area-action-link" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Chouparan%20me%20material%20delivery%20chahiye." target="_blank" rel="noopener">WhatsApp for Chouparan →</a>
         </div>
       </div>
-
     </div>
 
-    <!-- Delivery Action Banner -->
     <div class="areas-action-banner scroll-reveal">
       <div class="areas-banner-text">
         <div class="areas-banner-title">Need Delivery to Your Specific Plot or Village?</div>
@@ -689,22 +712,15 @@
         </p>
       </div>
       <div class="areas-banner-buttons">
-        <a class="btn-areas-call" href="tel:+918292624319">
-          <span>📞</span> Call for Delivery
-        </a>
-        <a class="btn-areas-wa" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Apne%20Site%20par%20Building%20Material%20ki%20delivery%20chahiye." target="_blank" rel="noopener">
-          <span>💬</span> WhatsApp for Delivery
-        </a>
+        <a class="btn-areas-call" href="tel:+918292624319"><span>📞</span> Call for Delivery</a>
+        <a class="btn-areas-wa" href="https://wa.me/918292624319?text=Namaste!%20Mujhe%20Apne%20Site%20par%20Building%20Material%20ki%20delivery%20chahiye." target="_blank" rel="noopener"><span>💬</span> WhatsApp for Delivery</a>
       </div>
     </div>
-
   </div>
 </section>
 
 <section class="why-modern-section" id="why" aria-label="Why Choose Jai Mata Di Building Material Supplier">
   <div class="wrap">
-    
-    <!-- Section Header -->
     <div class="why-head-wrap scroll-reveal">
       <span class="section-tag">25+ YEARS OF REPUTATION · DIRECT SUPPLY</span>
       <h2 class="why-main-title">Why Choose <span class="terracotta">Jai Mata Di</span></h2>
@@ -716,10 +732,7 @@
       </p>
     </div>
 
-    <!-- 6 Factual Benefit Cards Grid -->
     <div class="why-cards-grid scroll-reveal-stagger">
-      
-      <!-- Card 01 -->
       <div class="why-benefit-card">
         <div class="why-card-top-row">
           <span class="why-card-num">01</span>
@@ -732,7 +745,6 @@
         </p>
       </div>
 
-      <!-- Card 02 -->
       <div class="why-benefit-card">
         <div class="why-card-top-row">
           <span class="why-card-num">02</span>
@@ -745,7 +757,6 @@
         </p>
       </div>
 
-      <!-- Card 03 -->
       <div class="why-benefit-card">
         <div class="why-card-top-row">
           <span class="why-card-num">03</span>
@@ -758,7 +769,6 @@
         </p>
       </div>
 
-      <!-- Card 04 -->
       <div class="why-benefit-card">
         <div class="why-card-top-row">
           <span class="why-card-num">04</span>
@@ -771,7 +781,6 @@
         </p>
       </div>
 
-      <!-- Card 05 -->
       <div class="why-benefit-card">
         <div class="why-card-top-row">
           <span class="why-card-num">05</span>
@@ -784,7 +793,6 @@
         </p>
       </div>
 
-      <!-- Card 06 -->
       <div class="why-benefit-card">
         <div class="why-card-top-row">
           <span class="why-card-num">06</span>
@@ -796,10 +804,8 @@
           Direct communication with business owner Rajesh Kumar (8292624319) for transparent pricing, custom requirement planning, and immediate order dispatch.
         </p>
       </div>
-
     </div>
 
-    <!-- Compact Trust & Business Credibility Ribbon -->
     <div class="trust-credibility-bar scroll-reveal">
       <div class="trust-pillar-item">
         <span class="trust-pillar-icon">🏛️</span>
@@ -808,7 +814,6 @@
           <span class="trust-pillar-lbl">25+ Years Local Trust</span>
         </div>
       </div>
-
       <div class="trust-pillar-item">
         <span class="trust-pillar-icon">⚡</span>
         <div class="trust-pillar-text">
@@ -816,7 +821,6 @@
           <span class="trust-pillar-lbl">Kiln &amp; Crusher Direct</span>
         </div>
       </div>
-
       <div class="trust-pillar-item">
         <span class="trust-pillar-icon">⚖️</span>
         <div class="trust-pillar-text">
@@ -824,7 +828,6 @@
           <span class="trust-pillar-lbl">100% Guaranteed CFT &amp; Pcs</span>
         </div>
       </div>
-
       <div class="trust-pillar-item">
         <span class="trust-pillar-icon">🚚</span>
         <div class="trust-pillar-text">
@@ -833,16 +836,12 @@
         </div>
       </div>
     </div>
-
   </div>
 </section>
 
 <section id="order" class="order-calculator-section" aria-label="Direct Material Order & Quotation Calculator">
   <div class="wrap">
-    
     <div class="order-calc-card scroll-reveal">
-      
-      <!-- Card Header -->
       <div class="order-calc-header">
         <span class="order-calc-tag">★ DIRECT SITE DISPATCH · BARHI &amp; HAZARIBAGH</span>
         <h2 class="order-calc-title">Calculate &amp; Order <span class="terracotta">Materials</span></h2>
@@ -851,7 +850,6 @@
         </p>
       </div>
 
-      <!-- 5-Step Visual Navigation Tabs -->
       <div class="order-steps-nav" role="tablist" aria-label="Order Steps">
         <button type="button" class="step-nav-item active" id="stepNav1" onclick="goToStep(1)">
           <span class="step-circle">1</span>
@@ -875,15 +873,11 @@
         </button>
       </div>
 
-      <!-- Linear Progress Fill -->
       <div class="order-progress-line">
         <div class="order-progress-fill" id="orderProgressBar" style="width: 20%;"></div>
       </div>
 
-      <!-- Form Body & Step Panels -->
       <form id="multiStepForm" class="order-form-body" onsubmit="event.preventDefault(); submitOrderToWhatsApp();">
-        
-        <!-- STEP 1: MATERIAL SELECTION -->
         <div class="order-step-panel active" id="orderStep1">
           <div class="step-panel-heading">
             <h3 class="step-panel-title">Step 1: Select Construction Material (सामग्री चुनें)</h3>
@@ -891,7 +885,6 @@
           </div>
 
           <div class="order-material-grid">
-            <!-- Etta -->
             <label class="material-radio-card" id="matOptEtta">
               <input type="radio" name="material" value="ETTA" checked onchange="onMaterialChange('ETTA')">
               <div class="material-radio-box">
@@ -902,7 +895,6 @@
               </div>
             </label>
 
-            <!-- Balu -->
             <label class="material-radio-card" id="matOptBalu">
               <input type="radio" name="material" value="BALU" onchange="onMaterialChange('BALU')">
               <div class="material-radio-box">
@@ -913,7 +905,6 @@
               </div>
             </label>
 
-            <!-- Gitti -->
             <label class="material-radio-card" id="matOptGitti">
               <input type="radio" name="material" value="GITTI" onchange="onMaterialChange('GITTI')">
               <div class="material-radio-box">
@@ -925,7 +916,6 @@
             </label>
           </div>
 
-          <!-- Secondary Materials Sub-row -->
           <div class="secondary-materials-row">
             <span class="secondary-mat-title">Or Other Construction Essentials:</span>
             <div class="secondary-mat-grid">
@@ -960,7 +950,6 @@
           </div>
         </div>
 
-        <!-- STEP 2: QUANTITY & UNIT -->
         <div class="order-step-panel" id="orderStep2">
           <div class="step-panel-heading">
             <h3 class="step-panel-title">Step 2: Enter Quantity &amp; Unit (मात्रा एवं इकाई)</h3>
@@ -997,7 +986,6 @@
           </div>
         </div>
 
-        <!-- STEP 3: DELIVERY DESTINATION -->
         <div class="order-step-panel" id="orderStep3">
           <div class="step-panel-heading">
             <h3 class="step-panel-title">Step 3: Delivery Location (साइट डिलीवरी स्थान)</h3>
@@ -1029,7 +1017,6 @@
           </div>
         </div>
 
-        <!-- STEP 4: CUSTOMER CONTACT DETAILS -->
         <div class="order-step-panel" id="orderStep4">
           <div class="step-panel-heading">
             <h3 class="step-panel-title">Step 4: Contact Information (ग्राहक विवरण)</h3>
@@ -1061,14 +1048,12 @@
           </div>
         </div>
 
-        <!-- STEP 5: REVIEW SUMMARY & DISPATCH -->
         <div class="order-step-panel" id="orderStep5">
           <div class="step-panel-heading">
             <h3 class="step-panel-title">Step 5: Review Requirement &amp; Send to WhatsApp</h3>
             <p class="step-panel-desc">Verify your order details below. Click the green button to send your direct quote inquiry to Rajesh Kumar on WhatsApp.</p>
           </div>
 
-          <!-- Challan Style Summary Slip -->
           <div class="order-summary-slip">
             <div class="summary-rows-list">
               <div class="summary-row">
@@ -1106,7 +1091,6 @@
             </div>
           </div>
 
-          <!-- Submit Button Action -->
           <button type="button" class="btn-order-submit-wa" onclick="submitOrderToWhatsApp()">
             <span>💬</span> Send Quotation Inquiry to WhatsApp (+91 8292624319)
           </button>
@@ -1115,17 +1099,13 @@
             <button type="button" class="btn-order-prev" onclick="prevStep(5)">← Edit Customer Details</button>
           </div>
         </div>
-
       </form>
     </div>
-
   </div>
 </section>
 
 <section class="contact-modern-section" id="contact" aria-label="Contact & Site Location">
   <div class="wrap">
-    
-    <!-- Section Header -->
     <div class="contact-head-wrap scroll-reveal">
       <span class="section-tag">DIRECT INQUIRY &amp; DEPOT LOCATION</span>
       <h2 class="contact-main-title">Contact &amp; <span class="terracotta">Location</span></h2>
@@ -1137,15 +1117,10 @@
       </p>
     </div>
 
-    <!-- 2-Column Contact & Map Grid -->
     <div class="contact-grid-wrap">
-      
-      <!-- Contact Cards Slip -->
       <div class="contact-slips-card reveal-from-left">
         <div>
           <div class="contact-persons-list">
-            
-            <!-- Rajesh Kumar (Owner) -->
             <div class="contact-person-slip">
               <div class="contact-person-info">
                 <div class="person-role">Business Owner &amp; Primary Dispatch</div>
@@ -1162,7 +1137,6 @@
               </div>
             </div>
 
-            <!-- Office Helpline -->
             <div class="contact-person-slip">
               <div class="contact-person-info">
                 <div class="person-role">Office &amp; Billing Inquiries</div>
@@ -1176,7 +1150,6 @@
               </div>
             </div>
 
-            <!-- Gautam Kumar -->
             <div class="contact-person-slip">
               <div class="contact-person-info">
                 <div class="person-role">Yard &amp; Transit Coordination</div>
@@ -1192,11 +1165,9 @@
                 </a>
               </div>
             </div>
-
           </div>
         </div>
 
-        <!-- Address Block -->
         <div class="contact-address-block">
           <div class="address-text-group">
             <strong>Jai Mata Di Building Material Supplier</strong><br>
@@ -1209,7 +1180,6 @@
         </div>
       </div>
 
-      <!-- Google Maps Embed -->
       <div class="contact-map-container reveal-from-right">
         <iframe title="Jai Mata Di Building Material Supplier Location Map"
           loading="lazy"
@@ -1220,18 +1190,13 @@
           tabindex="0">
         </iframe>
       </div>
-
     </div>
-
   </div>
 </section>
 
 <footer class="site-footer-modern" role="contentinfo">
   <div class="wrap">
-    
     <div class="footer-top-grid scroll-reveal-stagger">
-      
-      <!-- Brand Column -->
       <div class="footer-brand-pane">
         <div class="footer-brand-title">JAI MATA DI <span class="highlight">SUPPLIER</span></div>
         <div class="footer-brand-tagline">BUILDING MATERIAL · BARHI, HAZARIBAGH</div>
@@ -1243,13 +1208,13 @@
         </div>
       </div>
 
-      <!-- Quick Links -->
       <div class="footer-links-pane">
         <div class="footer-col-title">Quick Navigation</div>
         <ul class="footer-links-list">
           <li class="footer-link-item"><a href="#"><span>→</span> Home</a></li>
           <li class="footer-link-item"><a href="#products"><span>→</span> Products (Etta/Balu/Gitti)</a></li>
           <li class="footer-link-item"><a href="#gallery"><span>→</span> Real Work Gallery</a></li>
+          <li class="footer-link-item"><a href="#build"><span>→</span> 3D Ghar Banta Dekhein</a></li>
           <li class="footer-link-item"><a href="#areas"><span>→</span> Delivery Areas</a></li>
           <li class="footer-link-item"><a href="#why"><span>→</span> Why Choose Us</a></li>
           <li class="footer-link-item"><a href="#order"><span>→</span> Order Calculator</a></li>
@@ -1257,7 +1222,6 @@
         </ul>
       </div>
 
-      <!-- Delivery Hubs -->
       <div class="footer-areas-pane">
         <div class="footer-col-title">Delivery Coverage</div>
         <ul class="footer-links-list">
@@ -1269,7 +1233,6 @@
         </ul>
       </div>
 
-      <!-- Direct Contact Details -->
       <div class="footer-contact-pane">
         <div class="footer-col-title">Direct Contact</div>
         <div class="footer-contact-item">
@@ -1289,10 +1252,8 @@
           <span class="val" style="font-size:0.85rem; font-family:var(--font-body); color:var(--color-secondary-300);">Rasoiya Dhamna, Barhi, Hazaribagh, Jharkhand – 825405</span>
         </div>
       </div>
-
     </div>
 
-    <!-- Legal & Copyright Sub-bar -->
     <div class="footer-legal-bar">
       <div>
         <strong>Jai Mata Di Building Material Supplier</strong> — Rasoiya Dhamna, Barhi, Hazaribagh, Jharkhand – 825405
@@ -1301,7 +1262,6 @@
         © 2026 Jai Mata Di Supplier · All Rights Reserved · Since 2000
       </div>
     </div>
-
   </div>
 </footer>
 
@@ -1339,7 +1299,6 @@
   <span class="close-gallery" title="Close Gallery" aria-label="Close Gallery">&times;</span>
   <div class="swiper gallerySwiper">
     <div class="swiper-wrapper" id="galleryWrapper">
-      <!-- Photos populated dynamically by JavaScript -->
     </div>
     <div class="swiper-button-next" aria-label="Next Slide"></div>
     <div class="swiper-button-prev" aria-label="Previous Slide"></div>
@@ -1384,7 +1343,7 @@ function openGallery(type = 'all', initialIndex = 0) {
   const wrapper = document.getElementById("galleryWrapper");
   const modal = document.getElementById("galleryModal");
   if (!wrapper || !modal) return;
-  
+
   wrapper.innerHTML = "";
   const images = galleries[type] || galleries.all;
 
@@ -1434,7 +1393,6 @@ window.addEventListener("click", function(e) {
   }
 });
 
-// Close modal on Escape key press
 window.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
     const modal = document.getElementById("galleryModal");
@@ -1461,7 +1419,6 @@ const orderState = {
   notes: ''
 };
 
-// Material Configuration Presets & Units
 const materialConfigs = {
   ETTA: {
     name: 'Red Clay Bricks (Etta / ईंट)',
@@ -1559,11 +1516,9 @@ function onMaterialChange(matKey) {
   const config = materialConfigs[matKey] || materialConfigs.ETTA;
   orderState.materialName = config.name;
 
-  // Update Step 2 description
   const descEl = document.getElementById('step2Desc');
   if (descEl) descEl.textContent = config.desc;
 
-  // Update Step 2 units dropdown
   const unitSelect = document.getElementById('unitSelect');
   if (unitSelect) {
     unitSelect.innerHTML = '';
@@ -1576,7 +1531,6 @@ function onMaterialChange(matKey) {
     orderState.unit = config.units[0].value;
   }
 
-  // Update Step 2 Presets
   const presetWrap = document.getElementById('presetPillsWrap');
   if (presetWrap) {
     presetWrap.innerHTML = '';
@@ -1618,7 +1572,6 @@ function selectArea(areaName) {
     }
   });
 
-  // Pre-fill / suggest in address if empty
   const addrInput = document.getElementById('addressInput');
   if (addrInput && !addrInput.value.trim()) {
     addrInput.value = areaName + ', ';
@@ -1626,26 +1579,22 @@ function selectArea(areaName) {
   }
 }
 
-// Product Card "Get Quote" triggers
 function selectMaterialAndOrder(matCode) {
   const radio = document.querySelector(`input[name="material"][value="${matCode}"]`);
   if (radio) {
     radio.checked = true;
     onMaterialChange(matCode);
   }
-  
-  // Scroll smoothly to order section
+
   const orderSection = document.getElementById('order');
   if (orderSection) {
     orderSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // Open Step 2 directly for quick flow
   goToStep(2);
 }
 
 function goToStep(stepNumber) {
-  // Validate earlier steps before skipping forward
   if (stepNumber > orderState.currentStep) {
     for (let i = orderState.currentStep; i < stepNumber; i++) {
       if (!validateStep(i)) return;
@@ -1672,7 +1621,6 @@ function prevStep(current) {
 }
 
 function validateStep(stepNum) {
-  // Hide all previous error hints
   for (let i = 1; i <= 5; i++) {
     const err = document.getElementById(`step${i}Error`);
     if (err) err.classList.remove('show');
@@ -1740,38 +1688,27 @@ function validateStep(stepNum) {
 function updateStepUI() {
   const current = orderState.currentStep;
 
-  // 1. Update Step Panels
   for (let i = 1; i <= 5; i++) {
     const panel = document.getElementById(`orderStep${i}`);
     if (panel) {
-      if (i === current) {
-        panel.classList.add('active');
-      } else {
-        panel.classList.remove('active');
-      }
+      if (i === current) panel.classList.add('active');
+      else panel.classList.remove('active');
     }
 
-    // Update Nav Buttons
     const navBtn = document.getElementById(`stepNav${i}`);
     if (navBtn) {
-      if (i === current) {
-        navBtn.className = 'step-nav-item active';
-      } else if (i < current) {
-        navBtn.className = 'step-nav-item completed';
-      } else {
-        navBtn.className = 'step-nav-item';
-      }
+      if (i === current) navBtn.className = 'step-nav-item active';
+      else if (i < current) navBtn.className = 'step-nav-item completed';
+      else navBtn.className = 'step-nav-item';
     }
   }
 
-  // 2. Update Progress Bar
   const progressBar = document.getElementById('orderProgressBar');
   if (progressBar) {
     const pct = (current / 5) * 100;
     progressBar.style.width = pct + '%';
   }
 
-  // 3. If Step 5 (Summary), render live values
   if (current === 5) {
     const sumMat = document.getElementById('sumMaterial');
     const sumQty = document.getElementById('sumQuantity');
@@ -1789,22 +1726,17 @@ function updateStepUI() {
     if (sumName) sumName.textContent = orderState.name;
     if (sumPhone) sumPhone.textContent = orderState.phone;
 
-    if (sumNotes) {
-      sumNotes.textContent = orderState.notes || 'None';
-    }
-    if (sumNotesRow) {
-      sumNotesRow.style.display = orderState.notes ? 'flex' : 'none';
-    }
+    if (sumNotes) sumNotes.textContent = orderState.notes || 'None';
+    if (sumNotesRow) sumNotesRow.style.display = orderState.notes ? 'flex' : 'none';
   }
 }
 
-// 4. WhatsApp Submission Handler
 function submitOrderToWhatsApp() {
   if (!validateStep(1) || !validateStep(2) || !validateStep(3) || !validateStep(4)) {
     return;
   }
 
-  const message = 
+  const message =
 `🏗️ *JAI MATA DI BUILDING MATERIAL*
 📋 *REQUIREMENT & QUOTATION INQUIRY*
 ━━━━━━━━━━━━━━━━━━━━━
@@ -1813,7 +1745,7 @@ function submitOrderToWhatsApp() {
 📍 *Delivery Area:* ${orderState.locationArea}
 🏠 *Site Address:* ${orderState.address}
 👤 *Customer Name:* ${orderState.name}
-📱 *Phone Number:* ${orderState.phone}` + 
+📱 *Phone Number:* ${orderState.phone}` +
 (orderState.notes ? `\n📝 *Notes/Urgency:* ${orderState.notes}` : '') +
 `\n━━━━━━━━━━━━━━━━━━━━━
 _Sent via Jai Mata Di Online Quotation Portal_`;
@@ -1838,7 +1770,6 @@ _Sent via Jai Mata Di Online Quotation Portal_`;
       document.body.style.overflow = !isExpanded ? 'hidden' : '';
     });
 
-    // Close mobile drawer when any link is clicked
     const drawerLinks = navDrawer.querySelectorAll('a');
     drawerLinks.forEach(link => {
       link.addEventListener('click', function() {
@@ -1849,14 +1780,10 @@ _Sent via Jai Mata Di Online Quotation Portal_`;
     });
   }
 
-  // Sticky header elevation shadow on scroll
   if (header) {
     window.addEventListener('scroll', function() {
-      if (window.scrollY > 40) {
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('scrolled');
-      }
+      if (window.scrollY > 40) header.classList.add('scrolled');
+      else header.classList.remove('scrolled');
     }, { passive: true });
   }
 })();
@@ -1867,8 +1794,7 @@ _Sent via Jai Mata Di Online Quotation Portal_`;
 (function() {
   function initScrollReveal() {
     const revealElements = document.querySelectorAll('.scroll-reveal, .scroll-reveal-stagger, .reveal-from-left, .reveal-from-right');
-    
-    // Set stagger index for children of staggered containers
+
     document.querySelectorAll('.scroll-reveal-stagger, .why-cards-grid').forEach(container => {
       Array.from(container.children).forEach((child, index) => {
         child.style.setProperty('--stagger-i', index);
@@ -1891,7 +1817,6 @@ _Sent via Jai Mata Di Online Quotation Portal_`;
 
       revealElements.forEach(el => revealObserver.observe(el));
     } else {
-      // Fallback for older browsers
       revealElements.forEach(el => el.classList.add('is-revealed'));
     }
   }
@@ -1903,10 +1828,44 @@ _Sent via Jai Mata Di Online Quotation Portal_`;
   }
 })();
 
-// Initialize Material state on page load
 document.addEventListener('DOMContentLoaded', function() {
   onMaterialChange('ETTA');
 });
+document.addEventListener('DOMContentLoaded', function() {
+  onMaterialChange('ETTA');
+});
+// ==========================================
+// 6. PHASE B: STAGE TIMELINE POPULATION (visual list, synced with 3D)
+// ==========================================
+(function() {
+  const timeline = document.querySelector('.jmd3d-stage-timeline');
+  if (!timeline) return;
+  // Stage list is duplicated here as a static fallback so it works even
+  // before 3D mounts. Keep in sync with STAGES in assets/js/3d-construction.js
+  const STAGE_LABELS = [
+    'Plot Layout', 'Excavation', 'Foundation', 'Columns', 'Brick Walls',
+    'Lintel', 'Roof Slab', 'Electrical', 'Plumbing', 'Plaster',
+    'Flooring', 'Paint', 'Doors & Windows', 'Railing & Boundary', 'Garden & Gate'
+  ];
+  STAGE_LABELS.forEach((label, i) => {
+    const step = document.createElement('button');
+    step.type = 'button';
+    step.className = 'jmd3d-stage-step';
+    step.dataset.stageIndex = String(i);
+    step.innerHTML = `<span class="jmd3d-stage-step-num">${i + 1}</span> ${label}`;
+    step.addEventListener('click', () => {
+      const api = window.__JMD_3D__;
+      if (api && api.construction) {
+        api.construction.setProgress(i / (STAGE_LABELS.length - 1));
+      }
+    });
+    timeline.appendChild(step);
+  });
+})();
 </script>
+
+<!-- 3D Build Experience — ES module (lazy-mounts #build section) -->
+<script type="module" src="assets/js/3d-init.js"></script>
+
 </body>
 </html>

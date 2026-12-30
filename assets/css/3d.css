@@ -1,0 +1,1186 @@
+/* ==========================================================================
+   JAI MATA DI — 3D BUILD EXPERIENCE (Phase A, corrected)
+   Styles: standalone #build section + hero 3D showcase mini-viewport
+   All selectors prefixed jmd3d- or scoped to #build/.build-showcase-section
+   ========================================================================== */
+
+/* ================= STANDALONE #build SECTION ================= */
+./* Phase B: scroll-driven construction needs vertical room to scrub through 15 stages.
+   The section is 3x viewport height; the canvas is sticky so it stays full-screen
+   while the user scrolls through the timeline. */
+.build-showcase-section {
+  position: relative;
+  background-color: var(--color-secondary-900);
+  color: #FFFFFF;
+  min-height: 300vh;            /* scrollable runway for 15 stages */
+  padding: 0;
+  overflow: visible;
+  border-top: 3px solid var(--color-accent-gold);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  isolation: isolate;
+}
+
+.build-stage-wrap {
+  position: sticky;             /* canvas stays full-screen while scrolling */
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+#jmd3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: pan-y;
+}
+
+/* Poster fallback */
+.jmd3d-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--color-secondary-900);
+}
+.jmd3d-poster.is-visible { display: block; }
+.jmd3d-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15,17,19,0.25) 0%, rgba(15,17,19,0.75) 100%);
+}
+.jmd3d-poster-copy {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  z-index: 3;
+  text-align: center;
+  max-width: 640px;
+  padding: 0 1.25rem;
+}
+.jmd3d-poster-copy h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin-bottom: 0.35rem;
+}
+.jmd3d-poster-copy p {
+  font-size: 0.9rem;
+  color: var(--color-secondary-200);
+  line-height: 1.5;
+}
+
+/* Cinematic loader */
+.jmd3d-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at 50% 40%, #1c1e21 0%, #0f1113 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), visibility 600ms;
+}
+.jmd3d-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.jmd3d-loader-mark {
+  display: grid;
+  grid-template-columns: repeat(2, 18px);
+  grid-template-rows: repeat(2, 12px);
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+}
+.jmd3d-loader-mark span { display: block; border-radius: 1px; }
+.jmd3d-loader-mark span:nth-child(1) { background: var(--color-accent-gold); }
+.jmd3d-loader-mark span:nth-child(2) { background: var(--color-primary-500); }
+.jmd3d-loader-mark span:nth-child(3) { background: var(--color-primary-600); }
+.jmd3d-loader-mark span:nth-child(4) { background: var(--color-accent-gold); }
+
+.jmd3d-loader-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  text-align: center;
+}
+.jmd3d-loader-title span { color: var(--color-accent-gold); }
+.jmd3d-loader-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-secondary-300);
+}
+.jmd3d-loader-bar {
+  width: min(280px, 70vw);
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.jmd3d-loader-fill {
+  height: 100%;
+  width: 8%;
+  background: linear-gradient(90deg, var(--color-primary-500), var(--color-accent-gold));
+  transition: width 350ms ease;
+}
+
+/* Skip 3D */
+.jmd3d-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 40;
+  background: rgba(15, 17, 19, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: var(--color-bg-paper);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.85rem;
+  min-height: 38px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.jmd3d-skip:hover,
+.jmd3d-skip:focus-visible {
+  background: var(--color-primary-500);
+  border-color: var(--color-primary-400);
+  color: #FFFFFF;
+}
+
+/* Glass HUD */
+.jmd3d-hud {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(340px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.jmd3d-hud > * { pointer-events: auto; }
+
+.jmd3d-glass {
+  background: rgba(15, 17, 19, 0.62);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem 1rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+
+.jmd3d-stage-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+.jmd3d-stage-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent-gold);
+  box-shadow: 0 0 8px var(--color-accent-gold);
+}
+.jmd3d-stage-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin-bottom: 0.15rem;
+}
+.jmd3d-stage-sub {
+  font-size: 0.78rem;
+  color: var(--color-secondary-200);
+  line-height: 1.4;
+}
+
+.jmd3d-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  overflow: hidden;
+  margin-top: 0.6rem;
+}
+.jmd3d-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--color-primary-500), var(--color-accent-gold));
+  transition: width 250ms ease;
+}
+
+/* Material chip + hotspot */
+.jmd3d-mat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-secondary-900);
+  background: var(--color-accent-gold);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #D9A404;
+  margin-top: 0.5rem;
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.jmd3d-mat-chip:hover,
+.jmd3d-mat-chip:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(242,183,5,0.35);
+}
+
+.jmd3d-hotspot {
+  position: absolute;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent-gold);
+  background: rgba(15,17,19,0.65);
+  color: var(--color-accent-gold);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+  box-shadow: 0 0 0 6px rgba(242,183,5,0.14);
+}
+.jmd3d-hotspot:hover,
+.jmd3d-hotspot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.12);
+  background: var(--color-primary-500);
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+}
+.jmd3d-hotspot::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15,17,19,0.92);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255,255,255,0.18);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+.jmd3d-hotspot:hover::after,
+.jmd3d-hotspot:focus-visible::after { opacity: 1; }
+
+/* Magnetic + tilt + reveal */
+.jmd3d-magnetic {
+  will-change: transform;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.jmd3d-tilt {
+  will-change: transform;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  transform-style: preserve-3d;
+}
+.jmd3d-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.jmd3d-reveal.is-in { opacity: 1; transform: none; }
+
+/* Custom cursor (desktop) */
+@media (hover: hover) and (pointer: fine) {
+  .build-showcase-section.jmd3d-cursor-on,
+  .build-showcase-section.jmd3d-cursor-on * {
+    cursor: none;
+  }
+}
+.jmd3d-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent-gold);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 150ms ease, height 150ms ease, background 150ms ease, opacity 200ms ease;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.jmd3d-cursor.is-active { opacity: 1; }
+.jmd3d-cursor.is-hot { width: 44px; height: 44px; background: rgba(242,183,5,0.18); }
+
+/* ================= HERO SHOWCASE MINI-VIEWPORT (optional) ================= */
+/* Styles for the small 3D viewport inside the hero showcase card.
+   Uses #showcase3dWrap / #jmd3dCanvas / #jmd3dLoading / #jmd3dHint /
+   #jmd3dControls / .jmd3d-btn. */
+
+#showcase3dWrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 1rem;
+  background-color: var(--color-secondary-800);
+}
+
+#showcase3dWrap img#showcase3dFallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-smooth);
+  z-index: 1;
+}
+.hero-showcase-card:hover #showcase3dWrap img#showcase3dFallback {
+  transform: scale(1.03);
+}
+
+#jmd3dCanvas.jmd3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+#jmd3dCanvas.jmd3d-canvas.is-live {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#jmd3dLoading.jmd3d-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  background: rgba(15, 17, 19, 0.78);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: var(--color-bg-paper);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: opacity 300ms ease, visibility 300ms ease;
+}
+#jmd3dLoading.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#jmd3dHint.jmd3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: rgba(15, 17, 19, 0.6);
+  border: 1px dashed rgba(242, 183, 5, 0.35);
+  color: var(--color-accent-gold);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: opacity 300ms ease, visibility 300ms ease;
+}
+#jmd3dHint.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Controls row under the 3D viewport */
+.jmd3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.jmd3d-btn {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--color-bg-paper);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.7rem;
+  min-height: 34px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.jmd3d-btn:hover,
+.jmd3d-btn:focus-visible {
+  background-color: rgba(242, 183, 5, 0.14);
+  border-color: rgba(242, 183, 5, 0.4);
+  color: var(--color-accent-gold);
+}
+.jmd3d-btn.is-active {
+  background-color: var(--color-primary-500);
+  border-color: var(--color-primary-600);
+  color: #FFFFFF;
+}
+.jmd3d-btn-replay {
+  margin-left: auto;
+  background-color: transparent;
+  border-style: dashed;
+  color: var(--color-secondary-200);
+}
+.jmd3d-btn-replay:hover,
+.jmd3d-btn-replay:focus-visible {
+  background-color: rgba(185, 56, 21, 0.18);
+  border-color: var(--color-primary-400);
+  color: #FFFFFF;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .jmd3d-hud { left: 0.75rem; bottom: 0.75rem; max-width: calc(100vw - 1.5rem); }
+  .jmd3d-skip { top: 0.75rem; right: 0.75rem; }
+  .jmd3d-stage-name { font-size: 0.95rem; }
+  .jmd3d-cursor { display: none; }
+  #showcase3dWrap { height: 180px; }
+  .jmd3d-btn { font-size: 0.66rem; padding: 0.4rem 0.55rem; }
+  .jmd3d-btn-replay { margin-left: 0; }
+}
+
+/* ================= REDUCED MOTION ================= */
+@media (prefers-reduced-motion: reduce) {
+  .build-showcase-section *,
+  .jmd3d-loader,
+  .jmd3d-loader-fill,
+  .jmd3d-reveal,
+  .jmd3d-magnetic,
+  .jmd3d-tilt,
+  .jmd3d-cursor,
+  #jmd3dCanvas.jmd3d-canvas,
+  #jmd3dLoading.jmd3d-loading,
+  #jmd3dHint.jmd3d-hint {
+    animation: none !important;
+    transition: none !important;
+  }
+  #jmd3dCanvas.jmd3d-canvas { opacity: 0 !important; pointer-events: none !important; }
+}
+/* ================= PHASE B: STAGE TIMELINE + HOTSPOTS ================= */
+
+/* Stage timeline container (optional, added below HUD in HTML) */
+.jmd3d-stage-timeline {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: rgba(15, 17, 19, 0.62);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  padding: 0.6rem 0.5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.jmd3d-stage-timeline::-webkit-scrollbar { width: 4px; }
+.jmd3d-stage-timeline::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 999px; }
+
+.jmd3d-stage-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-secondary-300);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background 150ms ease, color 150ms ease;
+  white-space: nowrap;
+}
+.jmd3d-stage-step:hover {
+  background: rgba(255,255,255,0.06);
+  color: var(--color-bg-paper);
+}
+.jmd3d-stage-step.is-current {
+  color: var(--color-accent-gold);
+  background: rgba(242,183,5,0.12);
+}
+.jmd3d-stage-step.is-done {
+  color: var(--color-secondary-200);
+}
+.jmd3d-stage-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.16);
+  font-size: 0.6rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.jmd3d-stage-step.is-current .jmd3d-stage-step-num {
+  background: var(--color-primary-500);
+  border-color: var(--color-primary-400);
+  color: #FFFFFF;
+}
+.jmd3d-stage-step.is-done .jmd3d-stage-step-num {
+  background: var(--color-secondary-800);
+  border-color: var(--color-secondary-900);
+  color: var(--color-accent-gold);
+}
+
+/* Hotspot overlay layer */
+.jmd3d-hotspot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+.jmd3d-hotspot-layer .jmd3d-hotspot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .jmd3d-stage-timeline {
+    display: none;   /* stage timeline hidden on mobile to keep viewport clean */
+  }
+}/* ================= PHASE C: FINISHED HOUSE + WALKTHROUGH ================= */
+
+/* Day / Evening / Night toggle — sits top-left of the 3D canvas */
+.jmd3d-daymode-toggle {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 22;
+  display: inline-flex;
+  gap: 0.25rem;
+  background: rgba(15, 17, 19, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-lg);
+  padding: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.jmd3d-daymode-toggle.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.jmd3d-daymode-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--color-secondary-200);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.75rem;
+  min-height: 34px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.jmd3d-daymode-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-bg-paper);
+}
+.jmd3d-daymode-btn.is-active {
+  background: var(--color-primary-500);
+  border-color: var(--color-primary-600);
+  color: #FFFFFF;
+}
+
+/* Before/After slider — thin vertical scrubber at the right edge */
+.jmd3d-beforeafter-wrap {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.jmd3d-beforeafter-wrap.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.jmd3d-beforeafter-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-gold);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.jmd3d-beforeafter-wrap input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 6px;
+  height: 220px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+.jmd3d-beforeafter-wrap input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-accent-gold);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  cursor: grab;
+}
+.jmd3d-beforeafter-wrap input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-accent-gold);
+  border: 2px solid #FFFFFF;
+  cursor: grab;
+}
+
+/* "Ghar ke andar chaliye" CTA */
+.jmd3d-enter-walkthrough {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-600));
+  color: #FFFFFF;
+  border: 1px solid var(--color-primary-600);
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.5vw, 1rem);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 0.95rem 1.8rem;
+  min-height: 52px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(185, 56, 21, 0.4);
+  transition: all var(--transition-fast);
+  opacity: 0;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.jmd3d-enter-walkthrough.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.jmd3d-enter-walkthrough:hover,
+.jmd3d-enter-walkthrough:focus-visible {
+  background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-700));
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 10px 30px rgba(185, 56, 21, 0.5);
+}
+
+/* Show the finished-house controls only when finished-house mode is active */
+.build-showcase-section.is-finished-house .jmd3d-daymode-toggle,
+.build-showcase-section.is-finished-house .jmd3d-beforeafter-wrap,
+.build-showcase-section.is-finished-house .jmd3d-enter-walkthrough {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Hide construction HUD in finished-house mode */
+.build-showcase-section.is-finished-house .jmd3d-hud,
+.build-showcase-section.is-finished-house .jmd3d-stage-timeline,
+.build-showcase-section.is-finished-house .jmd3d-hotspot-layer {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+/* ================= WALKTHROUGH OVERLAY ================= */
+.jmd3d-walkthrough-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.jmd3d-walkthrough-overlay.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Top-left room label */
+.jmd3d-wt-hud {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background: rgba(15, 17, 19, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-lg);
+  padding: 0.65rem 1rem;
+  pointer-events: none;
+}
+.jmd3d-wt-room {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+}
+.jmd3d-wt-hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--color-secondary-300);
+  margin-top: 4px;
+  letter-spacing: 0.04em;
+}
+
+/* Top-right Exit button */
+.jmd3d-wt-exit {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(15, 17, 19, 0.85);
+  border: 1.5px solid #EF4444;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.55rem 1rem;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.jmd3d-wt-exit:hover,
+.jmd3d-wt-exit:focus-visible {
+  background: #DC2626;
+  transform: translateY(-1px);
+}
+
+/* Room shortcuts — bottom-center row */
+.jmd3d-wt-shortcuts {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  background: rgba(15, 17, 19, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-lg);
+  padding: 0.5rem;
+  max-width: min(720px, calc(100vw - 2rem));
+  pointer-events: auto;
+}
+.jmd3d-wt-room-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--color-bg-paper);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.7rem;
+  min-height: 34px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.jmd3d-wt-room-btn:hover,
+.jmd3d-wt-room-btn:focus-visible {
+  background: var(--color-primary-500);
+  border-color: var(--color-primary-400);
+  color: #FFFFFF;
+}
+
+/* Minimap — bottom-left */
+.jmd3d-wt-minimap {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  background: rgba(15, 17, 19, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  padding: 0.35rem;
+  pointer-events: none;
+}
+.jmd3d-wt-minimap canvas {
+  display: block;
+  width: 140px;
+  height: 140px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Mobile joystick — bottom-left, hidden on desktop */
+.jmd3d-wt-joystick {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 61;
+  display: none;
+  width: 130px;
+  height: 130px;
+  touch-action: none;
+  pointer-events: auto;
+}
+.jmd3d-wt-joystick-base {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(15, 17, 19, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+.jmd3d-wt-joystick-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--color-accent-gold), var(--color-primary-500));
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 80ms ease-out;
+  pointer-events: none;
+}
+
+/* On mobile, show joystick, hide minimap + shortcuts in walkthrough to keep viewport clear */
+@media (hover: none) and (pointer: coarse) {
+  .jmd3d-wt-joystick { display: block; }
+  .jmd3d-wt-minimap { display: none; }
+  .jmd3d-wt-shortcuts {
+    left: auto;
+    right: 1rem;
+    transform: none;
+    max-width: calc(100vw - 170px);
+    justify-content: flex-end;
+  }
+}
+
+/* Walkthrough mode hides the construction HUD */
+body.jmd3d-in-walkthrough .jmd3d-hud,
+body.jmd3d-in-walkthrough .jmd3d-stage-timeline,
+body.jmd3d-in-walkthrough .jmd3d-daymode-toggle,
+body.jmd3d-in-walkthrough .jmd3d-beforeafter-wrap,
+body.jmd3d-in-walkthrough .jmd3d-enter-walkthrough,
+body.jmd3d-in-walkthrough .jmd3d-skip,
+body.jmd3d-in-walkthrough .jmd3d-poster {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ================= REDUCED MOTION (Phase C additions) ================= */
+@media (prefers-reduced-motion: reduce) {
+  .jmd3d-daymode-toggle,
+  .jmd3d-beforeafter-wrap,
+  .jmd3d-enter-walkthrough,
+  .jmd3d-walkthrough-overlay {
+    transition: none !important;
+  }
+}
+
+/* ================= RESPONSIVE (Phase C additions) ================= */
+@media (max-width: 768px) {
+  .jmd3d-daymode-toggle { top: 0.75rem; left: 0.75rem; }
+  .jmd3d-daymode-btn { font-size: 0.62rem; padding: 0.35rem 0.55rem; }
+  .jmd3d-beforeafter-wrap { right: 0.75rem; }
+  .jmd3d-beforeafter-wrap input[type="range"] { height: 160px; }
+  .jmd3d-enter-walkthrough { font-size: 0.78rem; padding: 0.85rem 1.25rem; min-height: 46px; bottom: 1.25rem; }
+  .jmd3d-wt-hud { top: 0.75rem; left: 0.75rem; padding: 0.5rem 0.75rem; }
+  .jmd3d-wt-room { font-size: 0.9rem; }
+  .jmd3d-wt-hint { display: none; }
+  .jmd3d-wt-exit { top: 0.75rem; right: 0.75rem; padding: 0.45rem 0.75rem; font-size: 0.7rem; }
+  .jmd3d-wt-room-btn { font-size: 0.62rem; padding: 0.35rem 0.55rem; min-height: 30px; }
+}
+/* ================= PHASE D: POLISH + A11Y + AUDIO + CTA ================= */
+
+/* Audio toggle — bottom-right of the 3D canvas */
+.jmd3d-audio-toggle {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 22;
+  background: rgba(15, 17, 19, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--color-secondary-200);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.75rem;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all var(--transition-fast);
+}
+.jmd3d-audio-toggle:hover,
+.jmd3d-audio-toggle:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-bg-paper);
+}
+.jmd3d-audio-toggle.is-on {
+  background: rgba(242, 183, 5, 0.15);
+  border-color: rgba(242, 183, 5, 0.4);
+  color: var(--color-accent-gold);
+}
+
+/* Click ripple on magnetic buttons */
+.jmd3d-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(242, 183, 5, 0.4);
+  pointer-events: none;
+  transform: scale(0);
+  animation: jmd3dRipple 600ms ease-out;
+}
+@keyframes jmd3dRipple {
+  to { transform: scale(2.4); opacity: 0; }
+}
+
+/* Stats strip — "Apne ghar ka material hisaab lagaiye" CTA + counters */
+.jmd3d-final-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(720px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.jmd3d-final-cta > * { pointer-events: auto; }
+
+.jmd3d-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  background: rgba(15, 17, 19, 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem 1.25rem;
+  width: 100%;
+}
+.jmd3d-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.jmd3d-stat-num {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--color-accent-gold);
+  line-height: 1.1;
+}
+.jmd3d-stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-secondary-300);
+  margin-top: 4px;
+}
+
+.jmd3d-final-cta-btn {
+  background: linear-gradient(135deg, var(--color-accent-gold), #D9A404);
+  color: var(--color-secondary-900);
+  border: 1.5px solid #C89604;
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 0.95rem 1.6rem;
+  min-height: 54px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 8px 24px rgba(242, 183, 5, 0.4);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.jmd3d-final-cta-btn:hover,
+.jmd3d-final-cta-btn:focus-visible {
+  background: linear-gradient(135deg, #FFCC1F, #E2AB04);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(242, 183, 5, 0.55);
+}
+
+/* Hide final CTA until finished-house mode */
+.jmd3d-final-cta { opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+.build-showcase-section.is-finished-house .jmd3d-final-cta { opacity: 1; pointer-events: auto; }
+
+/* Focus-visible style for all 3D buttons (a11y) */
+.jmd3d-daymode-btn:focus-visible,
+.jmd3d-btn:focus-visible,
+.jmd3d-skip:focus-visible,
+.jmd3d-wt-exit:focus-visible,
+.jmd3d-wt-room-btn:focus-visible,
+.jmd3d-enter-walkthrough:focus-visible,
+.jmd3d-audio-toggle:focus-visible,
+.jmd3d-final-cta-btn:focus-visible {
+  outline: 3px solid var(--color-accent-gold);
+  outline-offset: 3px;
+}
+
+/* Refined glassmorphism (gradient border + inner highlight) */
+.jmd3d-glass,
+.jmd3d-wt-hud,
+.jmd3d-wt-shortcuts,
+.jmd3d-wt-minimap,
+.jmd3d-daymode-toggle,
+.jmd3d-beforeafter-wrap,
+.jmd3d-audio-toggle {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Reduced motion — kill Phase D animations */
+@media (prefers-reduced-motion: reduce) {
+  .jmd3d-ripple { animation: none !important; }
+  .jmd3d-final-cta,
+  .jmd3d-audio-toggle { transition: none !important; }
+}
+
+/* Responsive — Phase D */
+@media (max-width: 768px) {
+  .jmd3d-audio-toggle { bottom: 0.75rem; right: 0.75rem; font-size: 0.62rem; padding: 0.35rem 0.55rem; }
+  .jmd3d-final-cta { bottom: 1rem; gap: 0.5rem; }
+  .jmd3d-stats-row { gap: 0.5rem; padding: 0.6rem 0.85rem; }
+  .jmd3d-stat-num { font-size: 1.1rem; }
+  .jmd3d-stat-label { font-size: 0.56rem; }
+  .jmd3d-final-cta-btn { font-size: 0.8rem; padding: 0.85rem 1.25rem; min-height: 46px; }
+}
+.floating-contact { position: fixed !important; inset: auto 1.25rem 1.25rem auto !important; }
+.floating-contact .float-btn { width: 56px !important; height: 56px !important; }
+.jmd3d-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
