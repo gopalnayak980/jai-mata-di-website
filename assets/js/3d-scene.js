@@ -69,7 +69,7 @@ export function createSceneCore(canvas, opts = {}) {
   scene.fog = new THREE.FogExp2(0x1a1c1f, 0.018);
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
-  camera.position.set(9, 4.2, 12);
+  camera.position.set(12, 7, 21);
   camera.lookAt(0, 1.6, 0);
 
   const hemi = new THREE.HemisphereLight(0xdfe7ef, 0x2a1f14, 0.65);

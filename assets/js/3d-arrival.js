@@ -7,6 +7,7 @@
 // ==========================================================================
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { clamp, lerp, smoothstep, makeCanvasTexture } from './3d-utils.js';
+import { buildTruck } from './3d-truck.js';
 
 export function buildArrival(core) {
   const { scene, camera, sun } = core;
@@ -152,118 +153,18 @@ export function buildArrival(core) {
   // ========================================================================
   // TIPPER TRUCK (PLACEHOLDER — procedural rig)
   // ========================================================================
-  const truck = new THREE.Group();
-  truck.name = 'tipper_truck';
-  truck.position.set(-22, 0, 6);   // starts off-screen left
-  truck.rotation.y = -Math.PI / 2; // faces +X toward camera origin
-
-  const paintMat = new THREE.MeshStandardMaterial({ color: 0xB93815, roughness: 0.42, metalness: 0.35 });
-  const darkMat  = new THREE.MeshStandardMaterial({ color: 0x1c1e21, roughness: 0.6, metalness: 0.5 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x1a2630, roughness: 0.1, metalness: 0.6, transparent: true, opacity: 0.75 });
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x6d7177, roughness: 0.35, metalness: 0.85 });
-  const rubberMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.95, metalness: 0.05 });
-
-  // Chassis
-  const chassis = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.35, 1.9), darkMat);
-  chassis.position.y = 1.0;
-  chassis.castShadow = true;
-  truck.add(chassis);
-
-  // Cab
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 2.0), paintMat);
-  cab.position.set(2.2, 1.85, 0);
-  cab.castShadow = true;
-  truck.add(cab);
-
-  // Cab windshield
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.85, 1.7), glassMat);
-  windshield.position.set(3.16, 2.15, 0);
-  truck.add(windshield);
-
-  // Cab side windows
-  const sideWinL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.05), glassMat);
-  sideWinL.position.set(2.3, 2.15, 1.01);
-  truck.add(sideWinL);
-  const sideWinR = sideWinL.clone();
-  sideWinR.position.z = -1.01;
-  truck.add(sideWinR);
-
-  // Headlights (emissive + point lights)
-  const headMat = new THREE.MeshStandardMaterial({
-    color: 0xfff4d6, emissive: 0xffe9a8, emissiveIntensity: 1.6, roughness: 0.2
-  });
-  const headL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.35), headMat);
-  headL.position.set(3.18, 1.2, 0.7);
-  truck.add(headL);
-  const headR = headL.clone();
-  headR.position.z = -0.7;
-  truck.add(headR);
+  const { truck, bedGroup, wheels } = buildTruck(core.renderer);
+  truck.position.set(-22, 0, 7);   // starts off-screen left, faces +X
 
   const headSpotL = new THREE.SpotLight(0xffe9a8, 25, 30, Math.PI / 6, 0.45, 1.4);
-  headSpotL.position.set(3.2, 1.2, 0.7);
-  headSpotL.target.position.set(14, 0.2, 0.7);
+  headSpotL.position.set(3.7, 1.05, 0.76);
+  headSpotL.target.position.set(14, 0.2, 0.76);
   truck.add(headSpotL, headSpotL.target);
   const headSpotR = headSpotL.clone();
-  headSpotR.position.z = -0.7;
+  headSpotR.position.z = -0.76;
   headSpotR.target = headSpotL.target.clone();
-  headSpotR.target.position.z = -0.7;
+  headSpotR.target.position.z = -0.76;
   truck.add(headSpotR, headSpotR.target);
-
-  // Tipper bed
-  const bedGroup = new THREE.Group();
-  bedGroup.position.set(-1.6, 1.35, 0);
-
-  const bedFloor = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.16, 1.9), steelMat);
-  bedFloor.position.y = 0.08;
-  bedFloor.castShadow = true;
-  bedGroup.add(bedFloor);
-
-  const bedSideH = 0.95;
-  const bedWallGeo = new THREE.BoxGeometry(4.2, bedSideH, 0.08);
-  const wallL = new THREE.Mesh(bedWallGeo, steelMat);
-  wallL.position.set(0, 0.16 + bedSideH / 2, 0.91);
-  wallL.castShadow = true;
-  bedGroup.add(wallL);
-  const wallR = wallL.clone();
-  wallR.position.z = -0.91;
-  bedGroup.add(wallR);
-
-  const bedBack = new THREE.Mesh(new THREE.BoxGeometry(0.08, bedSideH, 1.9), steelMat);
-  bedBack.position.set(-2.06, 0.16 + bedSideH / 2, 0);
-  bedBack.castShadow = true;
-  bedGroup.add(bedBack);
-
-  const bedFront = bedBack.clone();
-  bedFront.position.x = 2.06;
-  bedGroup.add(bedFront);
-
-  truck.add(bedGroup);
-
-  // Wheels (6): front pair steer, all rotate
-  const wheelGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.36, 20);
-  wheelGeo.rotateZ(Math.PI / 2);
-  const wheels = [];
-  const wheelOffsets = [
-    { x: 2.2, z:  0.95, steer: true  },
-    { x: 2.2, z: -0.95, steer: true  },
-    { x: -1.2, z:  0.95, steer: false },
-    { x: -1.2, z: -0.95, steer: false },
-    { x: -2.4, z:  0.95, steer: false },
-    { x: -2.4, z: -0.95, steer: false }
-  ];
-  wheelOffsets.forEach((o) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(o.x, 0.58, o.z);
-    const wheel = new THREE.Mesh(wheelGeo, rubberMat);
-    wheel.castShadow = true;
-    pivot.add(wheel);
-    // Hub cap
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.38, 12), steelMat);
-    hub.rotation.z = Math.PI / 2;
-    wheel.add(hub);
-    truck.add(pivot);
-    wheels.push({ pivot, wheel, steer: o.steer, baseX: o.x, baseZ: o.z });
-  });
 
   // Dust particle system (simple sprite points)
   const dustCanvas = makeCanvasTexture((ctx, w, h) => {
@@ -310,7 +211,7 @@ export function buildArrival(core) {
   const state = {
     t: 0,
     driveDuration: 4.5,
-    targetX: 2.5,        // final resting X (truck parked by signboard)
+    targetX: -2.0,       // final resting X (left of the house)
     startX: -22,
     arrived: false,
     hornFired: false

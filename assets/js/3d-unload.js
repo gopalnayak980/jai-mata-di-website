@@ -13,6 +13,7 @@ export function buildUnload(core, arrival) {
   const { scene } = core;
   const root = new THREE.Group();
   root.name = 'unload_root';
+  root.position.set(-2.0, 0, 7); // where the truck parks
   scene.add(root);
 
   // --- Shared materials (placeholder — swap with KTX2 in Phase D) ---
@@ -75,10 +76,10 @@ export function buildUnload(core, arrival) {
     const states = [];
     for (let i = 0; i < count; i++) {
       states.push({
-        startX: (rand() - 0.5) * spreadX,
+        startX: -1.35 + (rand() - 0.5) * spreadX,
         startZ: (rand() - 0.5) * spreadZ,
-        startY: seedY + rand() * 0.15,
-        outX: -3.4 - rand() * 0.8,       // ejected backward/left of bed
+        startY: 1.45 + seedY + rand() * 0.15,
+        outX: -4.3 - rand() * 1.1,       // ejected backward/left of bed
         outZ: (rand() - 0.5) * 2.4,
         outY: 0.08 + rand() * 0.06,      // resting on ground
         arc: 0.7 + rand() * 0.9,
@@ -139,7 +140,7 @@ export function buildUnload(core, arrival) {
     // Phase 1: bed lifts
     if (state.t < lift) {
       const k = smoothstep(0, 1, state.t / lift);
-      bed.rotation.x = -k * 0.72; // ~41 degrees tilt, rear down
+      bed.rotation.z = k * 0.72; // ~41 degrees, front lifts
       bed.position.y = bedRestY + Math.sin(k * Math.PI) * 0.06;
       state.phase = 'lifting';
       state.progress = k * 0.3;
@@ -147,7 +148,7 @@ export function buildUnload(core, arrival) {
     }
     // Phase 2: pour
     else if (state.t < lift + pour) {
-      bed.rotation.x = -0.72;
+      bed.rotation.z = 0.72;
       state.phase = 'pouring';
       const p = (state.t - lift) / pour;
       state.progress = 0.3 + smoothstep(0, 1, p) * 0.6;
@@ -219,7 +220,7 @@ export function buildUnload(core, arrival) {
     // Phase 3: settle
     else if (state.t < lift + pour + settle) {
       const p = (state.t - lift - pour) / settle;
-      bed.rotation.x = -0.72 + smoothstep(0, 1, p) * 0.72;
+      bed.rotation.z = 0.72 - smoothstep(0, 1, p) * 0.72;
       bed.position.y = bedRestY;
       state.progress = 0.9 + smoothstep(0, 1, p) * 0.1;
       dustMat.opacity = Math.max(0, dustMat.opacity - dt * 0.5);
@@ -229,7 +230,7 @@ export function buildUnload(core, arrival) {
     else {
       state.phase = 'done';
       state.progress = 1;
-      bed.rotation.x = 0;
+      bed.rotation.z = 0;
       dustMat.opacity = 0;
     }
   });
@@ -243,7 +244,7 @@ export function buildUnload(core, arrival) {
         // near rear of bed
         pos.setXYZ(
           i,
-          -3.0 + (Math.random() - 0.5) * 0.8,
+          -4.4 + (Math.random() - 0.5) * 0.8,
           0.25 + Math.random() * 0.3,
           (Math.random() - 0.5) * 2.2
         );
@@ -280,7 +281,7 @@ export function buildUnload(core, arrival) {
     getPouredCount() { return state.pouredCount; },
     reset() {
       state.t = 0; state.phase = 'idle'; state.progress = 0;
-      bed.rotation.x = 0;
+      bed.rotation.z = 0;
       bed.position.y = bedRestY;
       dustMat.opacity = 0;
       writeInstances(bricksMesh, brickStates, () => ({ visible: false }));
