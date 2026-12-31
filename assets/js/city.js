@@ -22,14 +22,17 @@ export function buildCity(scene, phone, renderer) {
   const walls = mat(0xffffff, { map: dayMap, emissive: 0xffffff, emissiveMap: glowMap, emissiveIntensity: 0.15 });
   const roof = mat(0x3a3f4c);
 
+  // road grid: [centre line], used for drawing, traffic, tower gaps and the minimap
+  const eastWest = [24.5, -46, -140, -240, 100];
+  const northSouth = [-240, -150, -42, 42, 150, 240];
   // where towers may stand: behind the plot and far to both sides (the front stays open for the camera)
   const lots = [];
-  const step = phone ? 17 : 12;
-  for (let x = -150; x <= 150; x += step) {
-    for (let z = -130; z <= 16; z += step) {
+  const step = phone ? 22 : 14;
+  for (let x = -266; x <= 266; x += step) {
+    for (let z = -310; z <= 150; z += step) {
       const behind = z < -28, side = Math.abs(x) > 50;
-      if (!(behind || side)) continue;
-      if (Math.abs(Math.abs(x) - 42) < 7 || Math.abs(z + 46) < 7) continue; // keep roads clear
+      if (z <= 16 ? !(behind || side) : Math.abs(x) < 145) continue;
+      if (eastWest.some((r) => Math.abs(z - r) < 11) || northSouth.some((r) => Math.abs(x - r) < 10)) continue; // keep roads clear
       lots.push([x + (rnd() - 0.5) * 3, z + (rnd() - 0.5) * 3]);
     }
   }
@@ -39,7 +42,7 @@ export function buildCity(scene, phone, renderer) {
   const d = new THREE.Object3D(), col = new THREE.Color();
   const tints = [0xd9cfc0, 0xc7d3e0, 0xe2b79c, 0xb9c4b4, 0xe8e4dc, 0x9fb0c8];
   lots.forEach(([x, z], i) => {
-    const far = Math.min(1, Math.hypot(x, z) / 150);
+    const far = Math.min(1, Math.hypot(x, z) / 180);
     const w = 5 + rnd() * 4, depth = 5 + rnd() * 4, h = 5 + rnd() * 10 + far * 18 * rnd();
     boxes.push([x - w / 2, x + w / 2, z - depth / 2, z + depth / 2]);
     d.position.set(x, h / 2, z); d.scale.set(w, h, depth); d.updateMatrix();
@@ -58,10 +61,15 @@ export function buildCity(scene, phone, renderer) {
     r.receiveShadow = true;
     scene.add(r);
   };
-  strip(400, 8, 0, 24.49, asphalt, -0.01);         // main road, extended
-  strip(400, 8, 0, -46, asphalt);                  // back road
-  [-42, 42].forEach((x) => strip(8, 260, x, -50, asphalt, 0.005));
-  for (let x = -150; x <= 150; x += 6) strip(2.6, 0.18, x, -46, line, 0.05);
+  eastWest.forEach((z) => strip(540, 8, 0, z === 24.5 ? 24.49 : z, asphalt, -0.01));
+  northSouth.forEach((x) => strip(8, 470, x, -75, asphalt, 0.005));
+  // dashed centre lines (instanced, there are many)
+  const dashes = [];
+  eastWest.forEach((z) => { for (let x = -264; x <= 264; x += 6) if (z !== 24.5 || Math.abs(x) > 40) dashes.push([x, z, 2.6, 0.18]); });
+  northSouth.forEach((x) => { for (let z = -300; z <= 150; z += 6) if (!eastWest.some((r) => Math.abs(z - r) < 5)) dashes.push([x, z, 0.18, 2.6]); });
+  const marks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.05, 1), line, dashes.length);
+  dashes.forEach(([x, z, w, depth], i) => { d.position.set(x, 0.02, z); d.scale.set(w, 1, depth); d.updateMatrix(); marks.setMatrixAt(i, d.matrix); });
+  scene.add(marks);
 
   // shops and trees along the far stretches of the main road, so a long drive is never empty
   const shopNames = ['CHAI NASTA', 'HARDWARE', 'KIRANA STORE', 'MOBILE POINT', 'SWEETS', 'CYCLE REPAIR', 'MEDICAL', 'TENT HOUSE'];
@@ -101,7 +109,6 @@ export function buildCity(scene, phone, renderer) {
       });
     }
   });
-  for (let x = 48; x <= 140; x += 6) [-1, 1].forEach((side) => strip(2.6, 0.18, side * x, 24.5, line, 0.06));
 
   // direction boards, using the places the business delivers to
   const board = (lines, x, z, ry) => {
@@ -114,10 +121,13 @@ export function buildCity(scene, phone, renderer) {
     lines.forEach((t, i) => g.fillText(t, 256, 82 + i * 68, 470));
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.6), new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }));
-    sign.position.set(x, 4.6, z);
-    sign.rotation.y = ry;
-    scene.add(sign);
+    const face = new THREE.MeshBasicMaterial({ map });
+    [0, Math.PI].forEach((turn) => { // one face each way, so the text never reads mirrored
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.6), face);
+      sign.position.set(x + Math.sin(ry + turn) * 0.02, 4.6, z + Math.cos(ry + turn) * 0.02);
+      sign.rotation.y = ry + turn;
+      scene.add(sign);
+    });
     [-3, 3].forEach((o) => {
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), mat(0x777d86));
       p.position.set(x + Math.cos(ry) * o, 1.7, z - Math.sin(ry) * o);
@@ -138,21 +148,24 @@ export function buildCity(scene, phone, renderer) {
     { axis: 'z', at: -44, dir: 1 }, { axis: 'z', at: -40, dir: -1 },
     { axis: 'z', at: 40, dir: 1 }, { axis: 'z', at: 44, dir: -1 }
   ];
+  eastWest.slice(2).forEach((r) => lanes.push({ axis: 'x', at: r - 2.2, dir: 1 }, { axis: 'x', at: r + 2.2, dir: -1 }));
+  [-240, -150, 150, 240].forEach((r) => lanes.push({ axis: 'z', at: r - 2, dir: 1 }, { axis: 'z', at: r + 2, dir: -1 }));
   const cars = [];
   lanes.forEach((l, n) => {
-    const count = phone ? 2 : 4;
+    const count = n < 8 ? (phone ? 2 : 4) : (phone ? 1 : 2);
     const speed = 6 + rnd() * 5;
     for (let i = 0; i < count; i++) {
       const [type, color] = fleet[(n * 3 + i) % fleet.length];
       const mesh = make(type, color);
       mesh.rotation.y = l.axis === 'x' ? (l.dir > 0 ? 0 : Math.PI) : (l.dir > 0 ? -Math.PI / 2 : Math.PI / 2);
       scene.add(mesh);
-      cars.push({ mesh, ...l, speed, s: (i / count) * 260 + rnd() * 20 });
+      cars.push({ mesh, ...l, speed, s: (i / count) * 460 + rnd() * 40 });
     }
   });
 
   return {
     boxes,
+    roads: { eastWest, northSouth },
     cars,
     // blocker: the player's truck; traffic waits behind it
     update(dt, night, blocker) {
@@ -164,16 +177,16 @@ export function buildCity(scene, phone, renderer) {
           const across = c.axis === 'x' ? Math.abs(blocker.z - p.z) : Math.abs(blocker.x - p.x);
           wait = across < 1.5 && ahead > 0 && ahead < 10; // truck is in this lane
           // otherwise pull aside so the two never pass through each other
-          const near = Math.abs(ahead) < 9 && across >= 1.5 && across < 3.4;
+          const near = Math.abs(ahead) < 9 && across >= 1.5 && across < 3.9;
           const away = Math.sign(c.at - (c.axis === 'x' ? blocker.z : blocker.x));
-          aim = near ? away * (3.4 - across) : 0;
+          aim = near ? away * (3.9 - across) : 0;
         }
         c.off = THREE.MathUtils.lerp(c.off || 0, aim, Math.min(1, dt * 6));
         const move = wait ? 0 : c.speed * dt;
         c.s += move;
-        const along = ((c.s % 260) - 130) * c.dir;
+        const along = ((c.s % 460) - 230) * c.dir;
         if (c.axis === 'x') p.set(along, 0, c.at + c.off);
-        else p.set(c.at + c.off, 0, along - 60);
+        else p.set(c.at + c.off, 0, along - 75);
         c.mesh.userData.wheels.forEach((w) => { w.rotation.z -= move / c.mesh.userData.radius; });
       });
       walls.emissiveIntensity = 0.15 + night * 1.1;

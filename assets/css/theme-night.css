@@ -120,6 +120,12 @@ body.jmd3d-in-walkthrough :is(.jx-rail,.jx-chip,.jx-progress){display:none}
 .jx-card .calc{background:transparent;color:#eef0f6;border:1px solid rgba(255,255,255,.3)}
 /* exploring: only the 3D world and its controls */
 html.jx-explore,html.jx-explore body{overflow:hidden}
-html.jx-explore body>:not(#world):not(.jx-dock):not(.jx-hint):not(.jx-pad):not(.jx-tag):not(.jx-card){visibility:hidden}
+html.jx-explore body>:not(#world):not(.jx-dock):not(.jx-hint):not(.jx-pad):not(.jx-tag):not(.jx-card):not(.jx-map){visibility:hidden}
 html.jx-explore #world{z-index:1}
 @media(max-width:700px){.jx-dock button b{display:none}.jx-dock button{font-size:1.15rem;padding:.55rem .8rem}}
+
+.jx-map{position:fixed;right:14px;top:14px;width:180px;height:180px;z-index:1600;display:none;border-radius:16px;border:1px solid rgba(255,255,255,.2)}
+.jx-map.open{display:block}
+.jx-card button.calc{font-family:inherit}
+.site-topbar a.topbar-link:not(.wa){color:#f4f4f6!important}
+@media(max-width:700px){.jx-map{width:120px;height:120px;top:auto;bottom:154px;right:12px}.jx-dock button{padding:.55rem .6rem}}

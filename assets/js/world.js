@@ -53,7 +53,7 @@ function start() {
     scene.add(l);
     return l;
   });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0x6d5f49, roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ color: 0x6d5f49, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.09;
   ground.receiveShadow = true;
@@ -74,7 +74,7 @@ function start() {
     villa.setBrickProgress(bricks);
   };
 
-  const { truck, wheels } = buildTruck(renderer);
+  const { truck, wheels, bedGroup } = buildTruck(renderer);
   scene.add(truck);
 
   const std = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
@@ -123,7 +123,7 @@ function start() {
   addEventListener('resize', resize);
   resize();
 
-  const extras = buildExtras({ scene, camera, truck, wheels, city, canvas });
+  const extras = buildExtras({ scene, camera, truck, wheels, city, canvas, bed: bedGroup.children[0] });
   const day = new THREE.Color(0x9fc8f0);
   const build = document.getElementById('build');
   const eye = v(0, 0, 0), look = v(0, 0, 0);
