@@ -1,5 +1,6 @@
 // Day/night, rain, drive-the-truck, delivery game, minimap, drone tour, material tags and sound.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { YARD, SITES, buildJCB, heap, materialLooks } from './yard.js';
 
 const MATERIALS = [
   { key: 'etta', name: 'Eet (Red Clay Bricks)', at: [-17.2, 2.2, 2.5], text: 'Bhatte ki pakki laal eet. Deewar, boundary aur chinai ke liye.' },
@@ -7,14 +8,7 @@ const MATERIALS = [
   { key: 'gitti', name: 'Gitti (Stone Chips)', at: [-17, 2.2, 13.5], text: '10mm, 20mm aur 40mm. Neev, column aur chhat ki dhalai ke liye.' }
 ];
 
-const YARD = [-32, 24.5];
-const SITES = [
-  ['Chatra road site', 42, -110], ['Hazaribagh road site', 150, -46], ['Chouparan road site', -150, 24.5],
-  ['Tilaiya road site', -42, -200], ['Barhi Chowk site', 42, 100], ['Naya colony site', -200, -140],
-  ['School building site', 100, -240], ['Market complex site', 230, 24.5]
-];
-
-export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed }) {
+export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed, tipper }) {
   let mode = null;           // null | 'drive' | 'drone'
   let time = null;           // null | 'day' | 'night'
   let raining = false;
@@ -96,62 +90,231 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed })
   scene.add(clouds);
 
   // ---------- delivery game ----------
+  // phases: load (JCB fills the truck) -> route (show where to go) -> drive -> unload -> done
   let job = null, site = -1, delivered = 0;
+  const focus = new THREE.Vector3();
+  const looks = materialLooks();
   const cargo = new THREE.Group();
+  cargo.position.y = 0.16;
   bed.add(cargo);
   const loadCargo = (key) => {
     cargo.clear();
-    const m = new THREE.MeshStandardMaterial({ color: { etta: 0xb4441f, balu: 0xd2aa6a, gitti: 0x80848c }[key], roughness: 0.95, flatShading: true });
     if (key === 'etta') {
       const g = new THREE.BoxGeometry(0.5, 0.22, 0.3);
-      for (let x = -1.85; x <= 1.9; x += 0.54) for (let z = -0.8; z <= 0.8; z += 0.34) for (let y = 0; y < 3; y++) {
-        const b = new THREE.Mesh(g, m); b.position.set(x, 0.28 + y * 0.24, z); cargo.add(b);
+      for (let y = 0; y < 3; y++) for (let x = -1.85; x <= 1.9; x += 0.54) for (let z = -0.8; z <= 0.8; z += 0.34) {
+        const b = new THREE.Mesh(g, looks.etta); b.position.set(x, 0.12 + y * 0.24, z); cargo.add(b);
       }
     } else {
-      const heap = new THREE.Mesh(new THREE.IcosahedronGeometry(1, key === 'balu' ? 3 : 1), m);
-      heap.scale.set(2.15, 0.9, 0.98); heap.position.y = 0.3; cargo.add(heap);
+      const h = heap(looks[key], 1, 1); h.scale.set(2.15, 1.05, 0.98); cargo.add(h);
     }
   };
+  const fill = (part) => {
+    if (job.m.key === 'etta') cargo.children.forEach((b, i) => { b.visible = i < part * cargo.children.length; });
+    else if (cargo.children[0]) { cargo.children[0].visible = part > 0; cargo.children[0].scale.y = 1.05 * part; }
+  };
+  const { jcb, soil, pose, wheels: jcbWheels } = buildJCB();
+  scene.add(jcb);
+  const park = () => { jcb.position.set(-69, 0, 52); jcb.rotation.y = 0.4; pose(0.1, 0.3); soil.clear(); };
+  park();
+  const brickBit = new THREE.BoxGeometry(0.22, 0.14, 0.2), stoneBit = new THREE.DodecahedronGeometry(0.12);
+  const bits = Array.from({ length: 70 }, () => { const b = new THREE.Mesh(brickBit, looks.etta); b.visible = false; scene.add(b); return b; });
+  const chunk = () => {
+    soil.clear();
+    for (let i = 0; i < 26; i++) {
+      const b = new THREE.Mesh(job.m.key === 'etta' ? brickBit : stoneBit, looks[job.m.key]);
+      b.position.set(0.15 + Math.random() * 0.7, -0.22 + Math.random() * 0.3, Math.random() * 2 - 1);
+      b.rotation.set(Math.random(), Math.random(), Math.random());
+      soil.add(b);
+    }
+  };
+  // one bucket cycle: [time, z from truck, heading, arm lift, bucket curl]
+  const toHeap = -Math.PI / 2, toTruck = Math.PI / 2;
+  const CYCLE = [
+    [0, 12, toHeap, 0.05, 0], [0.9, 14.6, toHeap, -0.02, 0], [1.4, 15.2, toHeap, 0.12, 0.6], [2.3, 10, toHeap, 0.3, 0.6],
+    [3.3, 8.5, toTruck, 0.6, 0.6], [4.4, 4.4, toTruck, 0.95, 0.5], [5.1, 4.3, toTruck, 0.95, -0.9], [6, 4.4, toTruck, 0.95, -0.9],
+    [6.8, 8, toTruck, 0.3, 0], [7.8, 12, toHeap, 0.05, 0]
+  ];
+  const LOADS = 3, PERIOD = 7.8, INTRO = 3.2;
   const beam = new THREE.Group();
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.35, depthWrite: false, fog: false, side: THREE.DoubleSide });
-  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 40, 24, 1, true), glow);
-  pillar.position.y = 20;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.3, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffc83d }));
+  const glow = new THREE.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.3, depthWrite: false, fog: false, side: THREE.DoubleSide });
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 36, 24, 1, true), glow);
+  pillar.position.y = 18;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(4, 0.25, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffc83d }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.3;
   beam.add(pillar, ring);
   const arrow = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([[2, 0], [0, 1.3], [0, 0.5], [-1.7, 0.5], [-1.7, -0.5], [0, -0.5], [0, -1.3]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.3, bevelEnabled: false }).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc83d }));
+  const route = new THREE.Group();
+  const paint = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75, fog: false });
+  const dropped = new THREE.Group();
   beam.visible = arrow.visible = false;
-  scene.add(beam, arrow);
-  const endJob = () => { job = null; beam.visible = arrow.visible = false; cargo.clear(); };
+  scene.add(beam, arrow, route, dropped);
+
+  const plan = (x0, x, z) => {
+    const Z = 24.5;
+    if (z === Z) return [[x0, Z], [x, Z]];
+    if (city.roads.northSouth.includes(x)) return [[x0, Z], [x, Z], [x, z]];
+    const r = city.roads.northSouth.reduce((best, n) => (Math.abs(n - x) < Math.abs(best - x) ? n : best));
+    return [[x0, Z], [r, Z], [r, z], [x, z]];
+  };
+  const drawRoute = (pts) => {
+    route.clear();
+    pts.slice(1).forEach(([x, z], i) => {
+      const [px, pz] = pts[i], len = Math.hypot(x - px, z - pz);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(len + 1.4, 0.06, 1.4), paint);
+      m.position.set((x + px) / 2, 0.12, (z + pz) / 2);
+      m.rotation.y = Math.atan2(pz - z, x - px);
+      route.add(m);
+    });
+  };
+  const endJob = () => {
+    scene.fog.near = 140; scene.fog.far = 420;
+    job = null;
+    beam.visible = arrow.visible = false;
+    route.clear(); cargo.clear(); dropped.clear(); tipper.rotation.z = 0;
+    bits.forEach((b) => { b.visible = false; });
+    park();
+  };
+  const say = (html) => { hint.innerHTML = html; };
   const pickMaterial = () => {
     if (mode) setMode(null);
-    card.innerHTML = `<button class="x" aria-label="Band karein">✕</button><h4>🎯 Delivery game</h4><p>Yard se maal load karke site tak pahunchayein. Kya le jana hai?</p>${MATERIALS.map((m) => `<button class="calc" data-m="${m.key}">${m.name}</button>`).join('')}`;
+    card.innerHTML = `<button class="x" aria-label="Band karein">✕</button><h4>🎯 Delivery</h4><p>Yard mein JCB maal load karegi, phir aap site tak pahunchayein. Kya le jana hai?</p>${MATERIALS.map((m) => `<button class="calc" data-m="${m.key}">${m.name}</button>`).join('')}`;
     card.classList.add('open');
     card.querySelector('.x').onclick = () => card.classList.remove('open');
     card.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => startJob(MATERIALS.find((m) => m.key === b.dataset.m)); });
   };
   const startJob = (m) => {
-    setMode('drive');
-    truck.position.set(YARD[0], 0, YARD[1]);
-    heading = 0;
+    setMode('job');
     site = (site + 1 + Math.floor(Math.random() * (SITES.length - 1))) % SITES.length;
     const [name, x, z] = SITES[site];
-    job = { m, name, x, z, time: 0 };
-    beam.position.set(x, 0, z);
-    beam.visible = arrow.visible = true;
+    const px = YARD.pile[m.key];
+    job = { m, name, x, z, px, phase: 'load', t: 0, time: 0, got: 0, camCut: true };
+    truck.position.set(px + 1.35, 0, YARD.bayZ);
+    truck.rotation.y = heading = 0;
     loadCargo(m.key);
+    fill(0);
+    bits.forEach((b) => { b.material = looks[m.key]; b.geometry = m.key === 'etta' ? brickBit : stoneBit; });
+    skip.classList.add('open');
+  };
+  const showRoute = () => {
+    job.phase = 'route'; job.t = 0; job.camCut = true;
+    fill(1); soil.clear(); bits.forEach((b) => { b.visible = false; });
+    park();
+    job.points = plan(job.px + 1.35, job.x, job.z);
+    drawRoute(job.points);
+    beam.position.set(job.x, 0, job.z);
+    beam.visible = true;
+  };
+  const startDrive = () => {
+    skip.classList.remove('open');
+    const [x0, z0] = job.points[0], [x1] = job.points[1];
+    job.phase = 'drive';
+    setDrive();
+    truck.position.set(x0, 0, z0);
+    heading = x1 >= x0 ? 0 : Math.PI;
+    truck.rotation.y = heading;
+    arrow.visible = true;
+    camera.position.set(x0 - Math.cos(heading) * 17, 8.5, z0 + Math.sin(heading) * 17);
+  };
+  const skip = el('button', 'jx-skip', 'Aage badhein ⏭');
+  skip.type = 'button';
+  skip.onclick = () => { if (!job) return; if (job.phase === 'load') showRoute(); else if (job.phase === 'route') startDrive(); };
+  const unload = () => {
+    job.phase = 'unload'; job.t = 0; speed = 0; keys.clear();
+    beam.visible = arrow.visible = false; route.clear();
+    pad.classList.remove('open');
+    const [, rx, rz, hx, hz] = SITES[site];
+    const d = new THREE.Vector3(hx - rx, 0, hz - rz).normalize();
+    truck.position.set(hx - d.x * 13.5, 0, hz - d.z * 13.5);
+    heading = Math.atan2(d.z, -d.x);
+    truck.rotation.y = heading;
+    wheels.forEach((w) => { if (w.steer) w.pivot.rotation.y = 0; });
+    const back = new THREE.Vector3(hx - d.x * 6.9, 0, hz - d.z * 6.9);
+    job.d = d;
+    const pile = heap(looks[job.m.key], 2.4, 1.7);
+    pile.position.copy(back);
+    dropped.add(pile);
+    job.back = back;
+    job.camCut = true;
   };
   const finish = () => {
     const { m, name, time } = job;
+    job.phase = 'done';
     delivered++;
-    setMode('drive');
     horn();
+    say('');
     card.innerHTML = `<button class="x" aria-label="Band karein">✕</button><h4>✅ Delivery ho gayi!</h4><p>${m.name}, ${name}. Samay: ${Math.round(time)} second. Ab tak ${delivered} delivery.</p>
       <a class="go" href="https://wa.me/918292624319?text=${encodeURIComponent('Namaste! Mujhe ' + m.name + ' apni site par chahiye. Rate batayein.')}" target="_blank" rel="noopener">WhatsApp par order karein</a>
       <button class="calc next">Agli delivery</button>`;
     card.classList.add('open');
-    card.querySelector('.x').onclick = () => card.classList.remove('open');
+    card.querySelector('.x').onclick = () => setMode(null);
     card.querySelector('.next').onclick = pickMaterial;
+  };
+
+  const eye = new THREE.Vector3(), aim = new THREE.Vector3(), seen = new THREE.Vector3();
+  const film = (dt, from, to) => {
+    const k = job.camCut ? 1 : Math.min(1, dt * 2.5);
+    job.camCut = false;
+    eye.copy(from);
+    if (camera.aspect < 1) eye.sub(to).multiplyScalar(1.3).add(to); // tall phone screens see less width
+    camera.position.lerp(eye, k);
+    seen.lerp(aim.copy(to), k);
+    camera.lookAt(seen);
+    focus.copy(to).setY(0);
+  };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const stepJob = (dt) => {
+    // clear air for the overview, and no traffic driving through the truck while it tips
+    scene.fog.near = job.phase === 'route' ? 900 : 140;
+    scene.fog.far = job.phase === 'route' ? 2000 : 420;
+    job.t += dt;
+    if (job.phase === 'load') {
+      const work = Math.max(0, job.t - INTRO);
+      const n = Math.min(LOADS - 1, Math.floor(work / PERIOD)), u = work - n * PERIOD;
+      let i = 0;
+      while (i < CYCLE.length - 2 && u > CYCLE[i + 1][0]) i++;
+      const a = CYCLE[i], b = CYCLE[i + 1];
+      const k = THREE.MathUtils.smoothstep(u, a[0], b[0]);
+      const at = (j) => a[j] + (b[j] - a[j]) * k;
+      const z = YARD.bayZ + at(1);
+      const moved = z - jcb.position.z;
+      jcb.position.set(job.px, 0, z);
+      jcb.rotation.y = at(2);
+      pose(at(3), at(4));
+      jcbWheels.forEach((w) => { w.g.rotation.z -= Math.abs(moved) / w.r; });
+      if (u > 1.2 && u < 5 && !soil.children.length) chunk();
+      const pouring = u > 4.8 && u < 6.1;
+      if (u > 5.2 && soil.children.length) soil.clear();
+      bits.forEach((bit, j) => {
+        const f = (u - 4.8) * 1.6 - (j / bits.length) * 1.0;
+        bit.visible = pouring && f > 0 && f < 1;
+        if (bit.visible) bit.position.set(job.px + ((j * 37) % 23) / 12 - 1, 3.9 - f * f * 2, YARD.bayZ + 0.4 - f * 0.4 + ((j * 13) % 7) / 14);
+      });
+      fill((n + THREE.MathUtils.clamp((u - 5) / 1, 0, 1)) / LOADS);
+      if (job.t < INTRO) {
+        say('Jai Mata Di supply yard');
+        film(dt, V(-94 + job.t * 6, 17, YARD.z1 + 6), V(-79, 1.5, YARD.z0 + 14));
+      } else {
+        say(`JCB ${job.m.name.split(' ')[0]} load kar rahi hai · ${n + 1} / ${LOADS}`);
+        film(dt, V(job.px + 14, 8, YARD.bayZ - 5), V(job.px - 1, 1.8, YARD.bayZ + 9));
+      }
+      if (work > LOADS * PERIOD) showRoute();
+    } else if (job.phase === 'route') {
+      const mx = (job.px + job.x) / 2, mz = (24.5 + job.z) / 2;
+      const span = Math.max(Math.abs(job.x - job.px), Math.abs(job.z - 24.5), 70);
+      say(`Yahan pahunchana hai: <b>${job.name}</b> (neela raasta)`);
+      film(dt, V(mx, span * 1.15 + 30, mz + span * 0.6), V(mx, 0, mz));
+      if (job.t > 4.5) startDrive();
+    } else if (job.phase === 'unload') {
+      tipper.rotation.z = 0.72 * THREE.MathUtils.smoothstep(job.t, 0.3, 2);
+      const gone = THREE.MathUtils.smoothstep(job.t, 1.4, 3.6);
+      fill(1 - gone);
+      dropped.children[0].scale.set(0.1 + gone * 0.9, gone + 0.01, 0.1 + gone * 0.9);
+      if (job.t > 4) tipper.rotation.z = 0.72 * (1 - THREE.MathUtils.smoothstep(job.t, 4, 5.2));
+      say('Maal utar raha hai…');
+      const side = V(job.d.z * 15 - job.d.x * 6, 8, -job.d.x * 15 - job.d.z * 6);
+      film(dt, job.back.clone().add(side), job.back.clone().setY(1.5));
+      if (job.t > 5.4) finish();
+    }
   };
 
   // ---------- minimap ----------
@@ -169,7 +332,9 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed })
     ctx.stroke();
     ctx.fillStyle = '#e0b45c'; ctx.fillRect(sx(-23), sz(-16), sx(23) - sx(-23), sz(19) - sz(-16));
     ctx.font = '700 20px Arial'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#4ade80'; ctx.fillText('YARD', sx(YARD[0]), sz(YARD[1]) + 26);
+    ctx.fillStyle = '#4ade80'; ctx.fillRect(sx(YARD.x0), sz(YARD.z0), sx(YARD.x1) - sx(YARD.x0), sz(YARD.z1) - sz(YARD.z0));
+    ctx.fillText('YARD', sx(-80), sz(YARD.z1) + 22);
+    if (job && job.points) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 7; ctx.beginPath(); job.points.forEach(([x, z], i) => ctx[i ? 'lineTo' : 'moveTo'](sx(x), sz(z))); ctx.stroke(); }
     if (job) { ctx.fillStyle = '#ffc83d'; ctx.beginPath(); ctx.arc(sx(job.x), sz(job.z), 11, 0, 7); ctx.fill(); }
     ctx.save();
     ctx.translate(sx(truck.position.x), sz(truck.position.z));
@@ -179,8 +344,16 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed })
   };
 
   // ---------- modes ----------
+  const setDrive = () => {
+    mode = 'drive';
+    speed = 0; keys.clear();
+    driveBtn.classList.add('on');
+    pad.classList.add('open');
+    mini.classList.add('open');
+  };
   const setMode = (next) => {
     endJob();
+    skip.classList.remove('open');
     mode = next;
     speed = 0;
     keys.clear();
@@ -204,7 +377,7 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed })
     rain.visible = clouds.visible = raining;
   });
   const driveBtn = button('🚚 <b>Truck chalao</b>', 'Khud truck chalayein', () => setMode(mode === 'drive' ? null : 'drive'));
-  button('🎯 <b>Delivery</b>', 'Delivery game', pickMaterial);
+  button('🎯 <b>Delivery</b>', 'Delivery game', () => (job ? setMode(null) : pickMaterial()));
   const droneBtn = button('🛸 <b>Drone</b>', 'Drone tour', () => setMode(mode === 'drone' ? null : 'drone'));
   button('🔇 <b>Sound</b>', 'Sound on / off', (b) => {
     soundOn = !soundOn;
@@ -251,7 +424,7 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed })
   });
 
   // ---------- driving ----------
-  const solid = [[-23, 23, -16, 19], ...city.boxes];
+  const solid = [[-23, 23, -16, 19], [YARD.x0, YARD.x1, YARD.z0, YARD.z1], ...city.boxes];
   const blocked = (x, z, h) => {
     if (Math.abs(x) > 262 || z > 150 || z < -300) return true;
     return [3.4, 0, -3.4].some((o) => {
@@ -281,36 +454,48 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed })
   const chase = new THREE.Vector3(), look = new THREE.Vector3();
   return {
     exploring: () => !!mode,
-    driving: () => mode === 'drive',
+    driving: () => mode === 'drive' || mode === 'job',
+    focus: () => focus,
     time: () => time,
     rain: () => raining,
     update(dt, t) {
-      if (mode === 'drive') {
+      if (job && (job.phase === 'load' || job.phase === 'route' || job.phase === 'unload')) {
+        stepJob(dt);
+      } else if (mode === 'drive' && !(job && job.phase === 'done')) {
         drive(dt);
         const p = truck.position;
         chase.set(p.x - Math.cos(heading) * 17, 8.5, p.z + Math.sin(heading) * 17);
         camera.position.lerp(chase, Math.min(1, dt * 4));
         look.set(p.x + Math.cos(heading) * 5, 2, p.z - Math.sin(heading) * 5);
         camera.lookAt(look);
-        if (job) {
+        focus.set(p.x, 0, p.z);
+        if (job && job.phase === 'drive') {
           job.time += dt;
           const dx = job.x - p.x, dz = job.z - p.z, far = Math.hypot(dx, dz);
           arrow.position.set(p.x, 7 + Math.sin(t * 4) * 0.3, p.z);
-          arrow.rotation.y = Math.atan2(-dz, dx);
+          // point along the route: towards the next corner
+          const pts = job.points;
+          job.leg = job.leg || 1;
+          if (job.leg < pts.length - 1 && Math.hypot(pts[job.leg][0] - p.x, pts[job.leg][1] - p.z) < 9) job.leg++;
+          arrow.rotation.y = Math.atan2(p.z - pts[job.leg][1], pts[job.leg][0] - p.x);
           ring.scale.setScalar(1 + Math.sin(t * 3) * 0.12);
-          hint.textContent = `${job.m.name.split(' ')[0]} pahunchayein: ${job.name} · ${Math.round(far)} m`;
-          if (far < 9 && Math.abs(speed) < 6) finish();
+          say(`${job.m.name.split(' ')[0]} pahunchayein: ${job.name} · ${Math.round(far)} m`);
+          if (far < 9 && Math.abs(speed) < 8) unload();
         }
         drawMap();
       } else {
         wheels.forEach((w) => { if (w.steer) w.pivot.rotation.y = 0; });
       }
+      if (!mode) focus.set(0, 0, 0);
       if (mode === 'drone') {
+        focus.set(0, 0, 0);
         droneT += dt;
         const a = droneT * 0.16, r = 46 + Math.sin(droneT * 0.23) * 20;
         camera.position.set(Math.sin(a) * r, 24 + Math.sin(droneT * 0.31) * 14, Math.cos(a) * r);
         camera.lookAt(0, 4, 0);
       }
+      const tipping = job && (job.phase === 'unload' || job.phase === 'done');
+      city.cars.forEach((c) => { c.mesh.visible = !(tipping && c.mesh.position.distanceTo(truck.position) < 24); });
       if (raining) {
         drops.forEach((d, i) => {
           d[1] -= 38 * dt; if (d[1] < 0) d[1] += 40;
@@ -327,7 +512,7 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed })
       }
       tags.forEach(({ b, p }) => {
         const v = p.clone().project(camera);
-        const show = mode && v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.85;
+        const show = mode && !job && v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.85;
         b.style.display = show ? 'block' : 'none';
         if (show) b.style.transform = `translate(-50%,-100%) translate(${(v.x + 1) * canvas.clientWidth / 2}px,${(1 - v.y) * canvas.clientHeight / 2}px)`;
       });

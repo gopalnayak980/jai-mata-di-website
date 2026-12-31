@@ -3,6 +3,7 @@
 // Footprint x:-10..10, z:-8..4. Gate and main road are on +Z.
 // ==========================================================================
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { makeTree } from './realism.js';
 
 const FH = 3.4, BASE = 0.5;
 const LEVEL = [BASE, BASE + FH, BASE + FH * 2];
@@ -101,16 +102,10 @@ export function buildVilla(root) {
     box(site, 0.12, 0.1, 1.4, metal, x, 5, 28.8);
     box(site, 0.45, 0.1, 0.45, led, x, 4.9, 28.1);
   }
-  const tree = (p, x, z, s = 1) => {
-    cyl(p, 0.16 * s, 1.9 * s, wood, x, 0, z, 8);
-    [[0, 2.5, 0, 1.15], [0.6, 2.2, 0.2, 0.75], [-0.55, 2.15, -0.2, 0.8], [0.05, 3.25, 0, 0.75]].forEach(([dx, dy, dz, r]) =>
-      add(p, new THREE.IcosahedronGeometry(r * s, 1), leaf, x + dx * s, dy * s, z + dz * s));
-  };
+  const tree = (p, x, z, s = 1) => p.add(makeTree(x, z, s * 1.05));
   for (let x = -52; x <= 52; x += 8) tree(site, x + (x % 3), -24 - (x % 5), 1.3);
   [-34, -30, 30, 35].forEach((x, i) => tree(site, x, -8 + i * 6, 1.2));
-  const hill = M(0x55735a, 1, 0, { flatShading: true });
-  [[-60, -75, 30, 14], [-15, -90, 42, 18], [35, -80, 34, 13], [75, -70, 28, 12]].forEach(([x, z, r, h]) =>
-    add(site, new THREE.ConeGeometry(r, h, 9), hill, x, h / 2 - 0.5, z).castShadow = false);
+  // (hills removed: the city now covers that ground)
   // plot marking pegs
   const pegs = new THREE.Group();
   [[-11, -9], [11, -9], [11, 5], [-11, 5]].forEach(([x, z]) => cyl(pegs, 0.07, 0.8, white, x, 0, z, 8));

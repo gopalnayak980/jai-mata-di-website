@@ -4,6 +4,8 @@ import { buildTruck } from './3d-truck.js';
 import { buildVilla } from './3d-villa.js';
 import { buildCity } from './city.js';
 import { buildExtras } from './extras.js';
+import { grain, buildSky } from './realism.js';
+import { buildYard, buildSite } from './yard.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -38,7 +40,7 @@ function start() {
   const scene = new THREE.Scene();
   const dusk = new THREE.Color(0x4a5a90), dark = new THREE.Color(0x070b1c);
   scene.background = dusk.clone();
-  scene.fog = new THREE.Fog(dusk.clone(), 110, 290);
+  scene.fog = new THREE.Fog(dusk.clone(), 140, 420);
   const hemi = new THREE.HemisphereLight(0xaab8e8, 0x55432f, 1.7);
   const sun = new THREE.DirectionalLight(0xffc08a, 3);
   sun.position.set(36, 24, 34);
@@ -53,7 +55,7 @@ function start() {
     scene.add(l);
     return l;
   });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ color: 0x6d5f49, roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ map: grain('#7d6a4c', 60, 60, 0.18, 90), roughness: 1 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.09;
   ground.receiveShadow = true;
@@ -61,6 +63,10 @@ function start() {
 
   const villa = buildVilla(scene);
   const city = buildCity(scene, phone, renderer);
+  buildYard(scene);
+  buildSite(scene);
+  const sky = buildSky(scene);
+  scene.add(sun.target);
   const groups = Object.values(villa.stageGroups);
   let glassMat = null;
   villa.stageGroups['12_doors'].traverse((o) => { if (o.isMesh && o.material.transparent) glassMat = o.material; });
@@ -123,7 +129,7 @@ function start() {
   addEventListener('resize', resize);
   resize();
 
-  const extras = buildExtras({ scene, camera, truck, wheels, city, canvas, bed: bedGroup.children[0] });
+  const extras = buildExtras({ scene, camera, truck, wheels, city, canvas, bed: bedGroup.children[0], tipper: bedGroup });
   const day = new THREE.Color(0x9fc8f0);
   const build = document.getElementById('build');
   const eye = v(0, 0, 0), look = v(0, 0, 0);
@@ -190,6 +196,16 @@ function start() {
     const wet = extras.rain();
     if (wet) scene.background.multiplyScalar(0.62);
     scene.fog.color.copy(scene.background);
+    sky.uniforms.bottom.value.copy(scene.background);
+    sky.uniforms.top.value.copy(scene.background).multiplyScalar(0.55);
+    sky.uniforms.cloud.value = wet ? 0.85 : 0.45;
+    sky.uniforms.light.value = 1 - night * 0.85;
+    sky.uniforms.time.value = t;
+    sky.sky.position.copy(camera.position);
+    // keep sharp shadows wherever the player is looking
+    const focus = extras.focus();
+    sun.target.position.copy(focus);
+    sun.position.set(focus.x + 36, 34, focus.z + 34);
     sun.intensity = (3.6 - night * 3.1) * (wet ? 0.35 : 1);
     hemi.intensity = 2.1 - night * 1.4;
     lamps.forEach((l) => { l.intensity = night * 45; });

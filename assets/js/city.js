@@ -1,6 +1,8 @@
 // Background city: towers with lit windows, extra roads, moving traffic.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { vehicleFactory } from './vehicles.js';
+import { grain, makeTree, addPoles } from './realism.js';
+import { SITES } from './yard.js';
 
 export function buildCity(scene, phone, renderer) {
   let seed = 7;
@@ -33,6 +35,7 @@ export function buildCity(scene, phone, renderer) {
       const behind = z < -28, side = Math.abs(x) > 50;
       if (z <= 16 ? !(behind || side) : Math.abs(x) < 145) continue;
       if (eastWest.some((r) => Math.abs(z - r) < 11) || northSouth.some((r) => Math.abs(x - r) < 10)) continue; // keep roads clear
+      if (SITES.some(([, , , hx, hz]) => Math.abs(x - hx) < 13 && Math.abs(z - hz) < 13)) continue;
       lots.push([x + (rnd() - 0.5) * 3, z + (rnd() - 0.5) * 3]);
     }
   }
@@ -54,15 +57,16 @@ export function buildCity(scene, phone, renderer) {
   scene.add(towers, caps);
 
   // roads
-  const asphalt = mat(0x2c2f35), line = mat(0xf2c200);
+  const asphalt = mat(0xffffff, { map: grain('#3a3c40', 60, 2, 0.18, 30) }), line = mat(0xf2c200);
   const strip = (w, depth, x, z, m, y = 0) => {
     const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, depth), m);
     r.position.set(x, y - 0.04, z);
     r.receiveShadow = true;
     scene.add(r);
   };
+  const asphaltNS = mat(0xffffff, { map: grain('#3a3c40', 2, 60, 0.18, 30) });
   eastWest.forEach((z) => strip(540, 8, 0, z === 24.5 ? 24.49 : z, asphalt, -0.01));
-  northSouth.forEach((x) => strip(8, 470, x, -75, asphalt, 0.005));
+  northSouth.forEach((x) => strip(8, 470, x, -75, asphaltNS, 0.005));
   // dashed centre lines (instanced, there are many)
   const dashes = [];
   eastWest.forEach((z) => { for (let x = -264; x <= 264; x += 6) if (z !== 24.5 || Math.abs(x) > 40) dashes.push([x, z, 2.6, 0.18]); });
@@ -86,10 +90,9 @@ export function buildCity(scene, phone, renderer) {
   const unit = new THREE.BoxGeometry(1, 1, 1);
   const piece = (m, w, h, depth, x, y, z) => { const o = new THREE.Mesh(unit, m); o.scale.set(w, h, depth); o.position.set(x, y, z); scene.add(o); };
   const shopWalls = [0xe8d9b5, 0xc9dbe8, 0xe9c3b0, 0xcfe0c4].map((c) => mat(c));
-  const shutter = mat(0x4a4f57), trunk = mat(0x6b4a2b), leaf = mat(0x2f7d3a, { flatShading: true });
-  const crown = new THREE.IcosahedronGeometry(1.6, 1);
+  const shutter = mat(0x4a4f57);
   let n = 0;
-  [-1, 1].forEach((side) => {
+  [1].forEach((side) => { // the other side of the road is the supply yard
     for (let x = 62; x <= 134; x += 9) {
       const px = side * x, h = 3.6 + rnd() * 2.4;
       piece(shopWalls[n % 4], 7, h, 5, px, h / 2, 35);
@@ -101,14 +104,14 @@ export function buildCity(scene, phone, renderer) {
       scene.add(sign);
       boxes.push([px - 3.5, px + 3.5, 32.5, 37.5]);
       n++;
-      [18.8, 30.4].forEach((z) => {
-        piece(trunk, 0.35, 1.8, 0.35, px + side * 4.5, 0.9, z);
-        const top = new THREE.Mesh(crown, leaf);
-        top.position.set(px + side * 4.5, 2.8, z);
-        scene.add(top);
-      });
+      [18.8, 30.4].forEach((z) => scene.add(makeTree(px + side * 4.5, z, 1.1)));
     }
   });
+
+  for (let x = -134; x <= -62; x += 12) scene.add(makeTree(x, 18.6, 1.15));
+  const row = (from, to, step, at) => { const out = []; for (let k = from; k <= to; k += step) out.push(at(k)); return out; };
+  addPoles(scene, [row(-260, 260, 26, (x) => [x, -52]), row(-260, -60, 25, (x) => [x, 18]), row(60, 260, 25, (x) => [x, 18]),
+    ...[-42, 42].map((x) => row(-290, -20, 27, (z) => [x + (x < 0 ? -5.6 : 5.6), z]))]);
 
   // direction boards, using the places the business delivers to
   const board = (lines, x, z, ry) => {
@@ -137,7 +140,7 @@ export function buildCity(scene, phone, renderer) {
   board(['RASOIYA DHAMNA', 'BARHI 825405'], 32, 31, -0.25);
   board(['HAZARIBAGH →', 'CHATRA →'], 56, 18.5, -Math.PI / 2);
   board(['← TILAIYA', '← CHOUPARAN'], -56, 30.5, Math.PI / 2);
-  board(['JAI MATA DI', 'SUPPLY YARD'], -32, 31, 0.25);
+  board(['JAI MATA DI YARD', '←'], -36, 31, 0.25);
 
   // traffic
   const make = vehicleFactory(renderer);
