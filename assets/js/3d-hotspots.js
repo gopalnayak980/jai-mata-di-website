@@ -7,9 +7,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 // Hotspot world positions in construction-stage space
 const HOTSPOTS = [
-  { id: 'etta',  materialCode: 'ETTA',  label: 'Etta · ईंट',  worldPos: new THREE.Vector3(-2.4, 1.8, -3.6) },
-  { id: 'balu',  materialCode: 'BALU',  label: 'Balu · बालू', worldPos: new THREE.Vector3( 2.4, 0.5, -3.6) },
-  { id: 'gitti', materialCode: 'GITTI', label: 'Gitti · गिट्टी', worldPos: new THREE.Vector3( 0,   0.6,  3.2) }
+  { id: 'etta',  materialCode: 'ETTA',  label: 'Etta · ईंट',  worldPos: new THREE.Vector3(-17.2, 2, 2.5) },
+  { id: 'balu',  materialCode: 'BALU',  label: 'Balu · बालू', worldPos: new THREE.Vector3(-17, 2.1, 8) },
+  { id: 'gitti', materialCode: 'GITTI', label: 'Gitti · गिट्टी', worldPos: new THREE.Vector3(-17, 1.9, 13.5) }
 ];
 
 export function buildHotspots(core, sectionEl) {

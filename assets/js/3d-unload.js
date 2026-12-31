@@ -13,7 +13,7 @@ export function buildUnload(core, arrival) {
   const { scene } = core;
   const root = new THREE.Group();
   root.name = 'unload_root';
-  root.position.set(-2.0, 0, 7); // where the truck parks
+  root.position.set(-11, 0, 24.5); // where the truck parks
   scene.add(root);
 
   // --- Shared materials (placeholder — swap with KTX2 in Phase D) ---

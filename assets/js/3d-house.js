@@ -12,27 +12,29 @@ export function buildHouse(core, construction) {
   // --- Orbit controls (enabled only when house scene is active) ---
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
+  controls.enableZoom = false;                  // mouse wheel keeps scrolling the page
+  renderer.domElement.style.touchAction = 'pan-y'; // so phones can still scroll past
   controls.dampingFactor = 0.08;
-  controls.minDistance = 6;
-  controls.maxDistance = 30;
+  controls.minDistance = 12;
+  controls.maxDistance = 120;
   controls.maxPolarAngle = Math.PI * 0.485; // don't go under the ground
-  controls.target.set(0, 3, 0);
+  controls.target.set(0, 4, 3);
   controls.enabled = false;
 
   // Save the "arrival" camera pose so we can return to it
   const arrivalCamera = {
     pos: camera.position.clone(),
-    target: new THREE.Vector3(0, 1.5, 0)
+    target: new THREE.Vector3(0, 3, 4)
   };
 
   // --- Interior lights (added to core.interiorLights group) ---
   const interiorLightSpecs = [
-    { pos: [0, 2.4, 0],      intensity: 12, color: 0xffe9c4, distance: 10 },  // living
-    { pos: [-2.2, 2.4, -1.8], intensity: 9,  color: 0xffe9c4, distance: 8 },   // bedroom 1
-    { pos: [ 2.2, 2.4, -1.8], intensity: 9,  color: 0xffe9c4, distance: 8 },   // bedroom 2
-    { pos: [ 2.2, 2.4,  1.8], intensity: 9,  color: 0xffe9c4, distance: 8 },   // kitchen
-    { pos: [-2.2, 2.4,  1.8], intensity: 7,  color: 0xffe9c4, distance: 7 },   // bathroom
-    { pos: [0, 5.4, 0],       intensity: 10, color: 0xffe9c4, distance: 9 }    // terrace
+    { pos: [0, 3.2, 0], intensity: 35, color: 0xffe0b0, distance: 16 },
+    { pos: [6.5, 3.2, -1], intensity: 30, color: 0xffe0b0, distance: 16 },
+    { pos: [-6.5, 3.2, 0], intensity: 30, color: 0xffe0b0, distance: 16 },
+    { pos: [0, 6.6, 1], intensity: 35, color: 0xffe0b0, distance: 16 },
+    { pos: [0, 10, 1], intensity: 35, color: 0xffe0b0, distance: 16 },
+    { pos: [0, 2.8, 8], intensity: 30, color: 0xffe0b0, distance: 16 },
   ];
   interiorLightSpecs.forEach((s) => {
     const light = new THREE.PointLight(s.color, s.intensity, s.distance, 2);
@@ -66,8 +68,9 @@ export function buildHouse(core, construction) {
     controls.enabled = true;
     state.orbitEnabled = true;
     // Camera: pull back for orbit
-    camera.position.set(11, 6, 14);
-    controls.target.set(0, 3, 0);
+    camera.position.copy(arrivalCamera.pos).multiplyScalar(0.9);
+    core.userView = true;
+    controls.target.set(0, 4, 3);
     controls.update();
     // Default day mode
     core.setEnvironment(state.dayMode);
@@ -77,6 +80,7 @@ export function buildHouse(core, construction) {
     state.mode = 'off';
     controls.enabled = false;
     state.orbitEnabled = false;
+    core.userView = false;
     camera.position.copy(arrivalCamera.pos);
     camera.lookAt(arrivalCamera.target);
     core.setEnvironment('day');
@@ -107,6 +111,7 @@ export function buildHouse(core, construction) {
 
   // --- Update loop: damp orbit controls while enabled ---
   core.onUpdate(() => {
+    controls.enabled = state.orbitEnabled && !core.walking;
     if (controls.enabled) controls.update();
   });
 

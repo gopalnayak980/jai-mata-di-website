@@ -7,13 +7,13 @@ import { clamp } from './3d-utils.js';
 import { trapFocus } from './3d-ui.js';
 
 const ROOMS = {
-  living:    { pos: [0,    1.7,  2.2], look: [0,    1.7, -2.0], label: 'Living Room',  key: '1' },
-  kitchen:   { pos: [2.2,  1.7,  2.0], look: [2.2,  1.7, -2.0], label: 'Kitchen',      key: '2' },
-  bed1:      { pos: [-2.2, 1.7, -1.6], look: [-2.2, 1.7,  2.0], label: 'Bedroom 1',    key: '3' },
-  bed2:      { pos: [2.2,  1.7, -1.6], look: [2.2,  1.7,  2.0], label: 'Bedroom 2',    key: '4' },
-  bathroom:  { pos: [-2.2, 1.7,  1.8], look: [-2.2, 1.7, -2.0], label: 'Bathroom',     key: '5' },
-  stairs:    { pos: [0,    1.7, -2.4], look: [0,    1.7,  2.0], label: 'Stairs',       key: '6' },
-  terrace:   { pos: [0,    4.7,  0],   look: [0,    4.7, -2.0], label: 'Terrace',      key: '7' }
+  living:   { pos: [0, 2.2, 3],     look: [0, 2.2, -4],     label: 'Living Room',   key: '1' },
+  kitchen:  { pos: [4.3, 2.2, 2.8], look: [8, 2.2, -3],     label: 'Kitchen & Dining', key: '2' },
+  bed1:     { pos: [-4.3, 2.2, 3],  look: [-8, 2.2, -1],    label: 'Guest Bedroom', key: '3' },
+  bed2:     { pos: [-4.3, 5.6, 3],  look: [-8, 5.6, -1],    label: 'Master Bedroom', key: '4' },
+  bathroom: { pos: [-5.7, 2.2, -4.6], look: [-7, 2.2, -8],  label: 'Bathroom',      key: '5' },
+  lounge:   { pos: [0, 5.6, 3],     look: [0, 5.6, -4],     label: 'Family Lounge', key: '6' },
+  terrace:  { pos: [-1, 12.4, 3],   look: [3, 12, -5],      label: 'Terrace',       key: '7' }
 };
 
 const EYE_HEIGHT = 1.7;
@@ -109,33 +109,17 @@ export function buildWalkthrough(core, sectionEl) {
         collisionBoxes.push(bb);
       }
     });
-    if (collisionBoxes.length === 0) {
-      const W = 7.5, D = 6.5, H = 3.0, T = 0.3;
-      const addBox = (cx, cy, cz, sx, sy, sz) => {
-        collisionBoxes.push(new THREE.Box3(
-          new THREE.Vector3(cx - sx / 2, cy - sy / 2, cz - sz / 2),
-          new THREE.Vector3(cx + sx / 2, cy + sy / 2, cz + sz / 2)
-        ));
-      };
-      addBox(0, H / 2, -D / 2, W, H, T);
-      addBox(0, H / 2,  D / 2, W, H, T);
-      addBox(-W / 2, H / 2, 0, T, H, D);
-      addBox( W / 2, H / 2, 0, T, H, D);
-      addBox(0, H / 2, 0, W * 0.6, H, T);
-      addBox(-2.0, H / 2, -1.5, T, H, 3.0);
-      addBox( 2.0, H / 2, -1.5, T, H, 3.0);
-    }
   }
 
   function collides(x, z) {
     if (collisionBoxes.length === 0) return false;
-    const test = new THREE.Vector3(x, EYE_HEIGHT, z);
+    const test = new THREE.Vector3(x, camera.position.y - 0.8, z); // waist height
     const r = COLLISION_RADIUS;
     for (let i = 0; i < collisionBoxes.length; i++) {
       const bb = collisionBoxes[i];
       if (test.x > bb.min.x - r && test.x < bb.max.x + r &&
           test.z > bb.min.z - r && test.z < bb.max.z + r &&
-          test.y > bb.min.y - 0.5 && test.y < bb.max.y + 0.5) {
+          test.y > bb.min.y && test.y < bb.max.y) {
         return true;
       }
     }
@@ -240,17 +224,15 @@ export function buildWalkthrough(core, sectionEl) {
     const ctx = minimapCtx;
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    const worldW = 12, worldH = 12;
+    const worldW = 22, worldH = 22;
     const toX = (x) => ((x + worldW / 2) / worldW) * w;
     const toY = (z) => ((z + worldH / 2) / worldH) * h;
     ctx.strokeStyle = 'rgba(242,183,5,0.6)';
     ctx.lineWidth = 1;
     const rooms = [
-      { x: -3.6, z: -3.1, w: 7.2, h: 6.2 },
-      { x: -3.6, z:  0.0, w: 3.4, h: 3.1 },
-      { x:  0.2, z:  0.0, w: 3.4, h: 3.1 },
-      { x: -3.6, z: -3.1, w: 3.4, h: 3.1 },
-      { x:  0.2, z: -3.1, w: 3.4, h: 3.1 }
+      { x: -10, z: -8, w: 6.5, h: 12 },
+      { x: -3.5, z: -8, w: 7, h: 12 },
+      { x: 3.5, z: -8, w: 6.5, h: 12 }
     ];
     rooms.forEach(r => {
       ctx.strokeRect(toX(r.x), toY(r.z), (r.w / worldW) * w, (r.h / worldH) * h);
@@ -274,6 +256,7 @@ export function buildWalkthrough(core, sectionEl) {
   function enter(startRoom = 'living') {
     if (state.active) return;
     state.active = true;
+    core.walking = true;
     overlay.setAttribute('aria-hidden', 'false');
     overlay.classList.add('is-active');
     state.savedCamera.pos.copy(camera.position);
@@ -297,6 +280,7 @@ export function buildWalkthrough(core, sectionEl) {
   function exit() {
     if (!state.active) return;
     state.active = false;
+    core.walking = false;
     overlay.setAttribute('aria-hidden', 'true');
     overlay.classList.remove('is-active');
     camera.position.copy(state.savedCamera.pos);
@@ -338,7 +322,9 @@ export function buildWalkthrough(core, sectionEl) {
       if (!collides(nx, camera.position.z)) camera.position.x = nx;
       if (!collides(camera.position.x, nz)) camera.position.z = nz;
     }
-    camera.position.y = EYE_HEIGHT;
+    camera.position.y = ROOMS[state.roomCurrent].pos[1];
+    camera.position.x = clamp(camera.position.x, -9.7, 9.7);
+    camera.position.z = clamp(camera.position.z, -8.2, 5.6);
     drawMinimap();
   });
 

@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* ================= STANDALONE #build SECTION ================= */
-./* Phase B: scroll-driven construction needs vertical room to scrub through 15 stages.
+/* Phase B: scroll-driven construction needs vertical room to scrub through 15 stages.
    The section is 3x viewport height; the canvas is sticky so it stays full-screen
    while the user scrolls through the timeline. */
 .build-showcase-section {
@@ -1184,3 +1184,16 @@ body.jmd3d-in-walkthrough .jmd3d-poster {
   visibility: hidden;
   pointer-events: none;
 }
+/* Walkthrough covers the whole screen, above the site header */
+body.jmd3d-in-walkthrough { overflow: hidden; }
+body.jmd3d-in-walkthrough .build-showcase-section { isolation: auto; }
+body.jmd3d-in-walkthrough .build-stage-wrap,
+body.jmd3d-in-walkthrough .jmd3d-walkthrough-overlay { position: fixed; inset: 0; height: 100%; }
+body.jmd3d-in-walkthrough .build-stage-wrap { z-index: 2000; }
+body.jmd3d-in-walkthrough .jmd3d-walkthrough-overlay { z-index: 2001; }
+body.jmd3d-in-walkthrough .jmd3d-final-cta,
+body.jmd3d-in-walkthrough .jmd3d-hotspot-layer { display: none; }
+/* only the look-around drag area passes through the overlay to the canvas */
+.jmd3d-walkthrough-overlay.is-active { pointer-events: none; }
+.jmd3d-walkthrough-overlay.is-active > * { pointer-events: auto; }
+body.jmd3d-in-walkthrough #jmd3d-canvas { touch-action: none; }

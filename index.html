@@ -572,6 +572,13 @@
 
     <button type="button" class="jmd3d-skip" aria-label="Skip 3D experience">Skip 3D</button>
 
+        <!-- Phase E: render mode toggle -->
+    <div class="jmd3d-mode-toggle" role="group" aria-label="Render mode">
+      <button type="button" class="jmd3d-mode-btn is-active" data-jmd3d-mode="built" aria-pressed="true">Built</button>
+      <button type="button" class="jmd3d-mode-btn" data-jmd3d-mode="blueprint" aria-pressed="false">Blueprint</button>
+      <button type="button" class="jmd3d-mode-btn" data-jmd3d-mode="clay" aria-pressed="false">Clay</button>
+    </div>
+
     <!-- Phase B: construction HUD -->
     <div class="jmd3d-hud">
       <div class="jmd3d-glass jmd3d-reveal">
@@ -584,6 +591,8 @@
     </div>
 
     <div class="jmd3d-stage-timeline" aria-label="Construction stages"></div>
+        <!-- Phase E: render mode toggle -->
+    
 
     <!-- Phase C: finished-house controls -->
     <div class="jmd3d-daymode-toggle" role="group" aria-label="Time of day">

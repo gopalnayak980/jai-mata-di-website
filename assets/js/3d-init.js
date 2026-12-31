@@ -1,6 +1,7 @@
 // ==========================================================================
-// JAI MATA DI — 3D INIT (Phase D)
-// Final phase: audio, counters, smooth scroll, final CTA, stats, a11y.
+// JAI MATA DI — 3D INIT (Phase D + Phase E modes)
+// Final phase: audio, counters, smooth scroll, final CTA, stats, a11y,
+// blueprint/clay modes.
 // ==========================================================================
 import { prefersReducedMotion, isWebGLAvailable, observeVisibility } from './3d-utils.js';
 import { createSceneCore } from './3d-scene.js';
@@ -11,6 +12,7 @@ import { buildHotspots } from './3d-hotspots.js';
 import { buildHouse } from './3d-house.js';
 import { buildWalkthrough } from './3d-walkthrough.js';
 import { buildAudio } from './3d-audio.js';
+import { buildModes } from './3d-modes.js';
 import {
   initLoader, initMagnetic, initTilt, initTextReveal,
   initCustomCursor, initCounters, initSmoothScroll
@@ -80,12 +82,9 @@ async function mount3D(sectionEl) {
   const unload = buildUnload(core, arrival);
   uiLoader.setProgress(55);
 
-  // Declare `construction` first so the callback can safely reference it later
   let construction;
-
   construction = buildConstruction(core, {
     onStageChange: (payload) => {
-      // Defer to next tick — `construction` will be assigned by then
       setTimeout(() => {
         if (!construction) return;
         updateHUD(sectionEl, { ...payload, totalStages: construction.STAGES.length });
@@ -104,7 +103,9 @@ async function mount3D(sectionEl) {
   const hotspots = buildHotspots(core, sectionEl);
   hotspots.setVisible(false);
 
-  // -------- arrival → unload --------
+  // Phase E: modes
+  const modes = buildModes(core, sectionEl);
+
   let unloadStarted = false;
   core.onUpdate(() => {
     if (!unloadStarted && arrival.state.arrived) {
@@ -115,7 +116,6 @@ async function mount3D(sectionEl) {
     if (unload.isDone()) hotspots.setVisible(true);
   });
 
-  // -------- construction → finished house transition --------
   let houseShown = false;
   core.onUpdate(() => {
     const p = construction.getOverallProgress();
@@ -131,7 +131,6 @@ async function mount3D(sectionEl) {
     }
   });
 
-  // Day/evening/night buttons — with ARIA pressed state
   sectionEl.querySelectorAll('[data-jmd3d-daymode]').forEach((btn) => {
     btn.setAttribute('aria-pressed', btn.classList.contains('is-active') ? 'true' : 'false');
     btn.addEventListener('click', () => {
@@ -145,7 +144,6 @@ async function mount3D(sectionEl) {
     });
   });
 
-  // Before/after slider — keyboard support
   const baSlider = sectionEl.querySelector('#jmd3dBeforeAfter');
   if (baSlider) {
     baSlider.addEventListener('input', () => {
@@ -164,7 +162,6 @@ async function mount3D(sectionEl) {
     });
   }
 
-  // Enter walkthrough
   const walkBtn = sectionEl.querySelector('#jmd3dEnterWalkthrough');
   if (walkBtn) {
     walkBtn.addEventListener('click', () => {
@@ -178,7 +175,6 @@ async function mount3D(sectionEl) {
     });
   }
 
-  // Final CTA — scrolls to calculator + opens WhatsApp
   const finalCta = sectionEl.querySelector('#jmd3dFinalCta');
   if (finalCta) {
     finalCta.addEventListener('click', () => {
@@ -191,10 +187,24 @@ async function mount3D(sectionEl) {
     });
   }
 
+  // Phase E: mode toggle buttons
+  sectionEl.querySelectorAll('[data-jmd3d-mode]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', btn.classList.contains('is-active') ? 'true' : 'false');
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.jmd3dMode;
+      modes.setMode(mode);
+      sectionEl.querySelectorAll('[data-jmd3d-mode]').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  });
+
   window.__JMD_3D__ = {
-    core, arrival, unload, construction, house, walkthrough, hotspots, audio,
+    core, arrival, unload, construction, house, walkthrough, hotspots, audio, modes,
     sectionEl,
-    phase: 'd',
+    phase: 'e',
     replayUnload(material) {
       unload.reset();
       unloadStarted = false;
@@ -224,6 +234,7 @@ async function mount3D(sectionEl) {
   const skipBtn = sectionEl.querySelector('.jmd3d-skip');
   const onSkip = () => {
     if (walkthrough.isActive()) walkthrough.exit();
+    modes.dispose();
     audio.dispose();
     house.dispose();
     walkthrough.dispose();
@@ -243,13 +254,11 @@ function boot() {
   const sectionEl = document.getElementById(SECTION_ID);
   if (!sectionEl) return;
 
-  // Global UI polish (no WebGL needed)
   initSmoothScroll(document);
   initTextReveal(sectionEl);
-  initCounters(document); // counters can live anywhere on page
+  initCounters(document);
   sectionEl.querySelectorAll('.jmd3d-magnetic').forEach(initMagnetic);
   sectionEl.querySelectorAll('.jmd3d-tilt').forEach(initTilt);
-  // Apply tilt + magnetic to existing product cards (non-destructive)
   document.querySelectorAll('.product-card').forEach(initTilt);
   document.querySelectorAll('.hero-actions .btn').forEach(initMagnetic);
   const cursorCleanup = initCustomCursor(sectionEl);

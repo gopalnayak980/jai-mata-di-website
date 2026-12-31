@@ -19,12 +19,12 @@ export function buildArrival(core) {
   // GROUND + SOIL (PLACEHOLDER materials — swap with KTX2 in Phase B)
   // ========================================================================
   const groundCanvas = makeCanvasTexture((ctx, w, h) => {
-    ctx.fillStyle = '#3a2c1f';
+    ctx.fillStyle = '#8c7a55';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 4000; i++) {
       const x = Math.random() * w, y = Math.random() * h;
       const r = Math.random() * 2 + 0.5;
-      const shade = 40 + Math.floor(Math.random() * 40);
+      const shade = 95 + Math.floor(Math.random() * 40);
       ctx.fillStyle = `rgb(${shade + 10},${shade},${shade - 10})`;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -38,10 +38,11 @@ export function buildArrival(core) {
   groundTex.colorSpace = THREE.SRGBColorSpace;
 
   const groundMat = new THREE.MeshStandardMaterial({
-    map: groundTex, roughness: 0.96, metalness: 0.02, color: 0x8a7355
+    map: groundTex, roughness: 0.96, metalness: 0.02, color: 0xc9c4a4
   });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 1, 1), groundMat);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 1, 1), groundMat);
   ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.08;
   ground.receiveShadow = true;
   ground.name = 'ground_plot';
   root.add(ground);
@@ -54,30 +55,11 @@ export function buildArrival(core) {
     [-plotHalf, 0, -plotHalf], [plotHalf, 0, -plotHalf],
     [plotHalf, 0, plotHalf], [-plotHalf, 0, plotHalf]
   ];
-  pegPositions.forEach(([x, , z]) => {
-    const peg = new THREE.Mesh(pegGeo, pegMat);
-    peg.position.set(x, 0.25, z);
-    peg.castShadow = true;
-    root.add(peg);
-  });
-
-  // Rope lines between pegs
-  const ropeMat = new THREE.LineBasicMaterial({ color: 0xf2f2f2, transparent: true, opacity: 0.55 });
-  for (let i = 0; i < 4; i++) {
-    const a = pegPositions[i];
-    const b = pegPositions[(i + 1) % 4];
-    const geo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(a[0], 0.45, a[2]),
-      new THREE.Vector3(b[0], 0.45, b[2])
-    ]);
-    root.add(new THREE.Line(geo, ropeMat));
-  }
-
-  // ========================================================================
+    // ========================================================================
   // SIGNBOARD (PLACEHOLDER — canvas texture, Archivo Black)
   // ========================================================================
   const signGroup = new THREE.Group();
-  signGroup.position.set(-6.5, 0, -4.5);
+  signGroup.position.set(-15, 0, 19.2);
   signGroup.rotation.y = 0.35;
 
   const signW = 6.4, signH = 2.6;
@@ -154,7 +136,7 @@ export function buildArrival(core) {
   // TIPPER TRUCK (PLACEHOLDER — procedural rig)
   // ========================================================================
   const { truck, bedGroup, wheels } = buildTruck(core.renderer);
-  truck.position.set(-22, 0, 7);   // starts off-screen left, faces +X
+  truck.position.set(-45, 0, 24.5);   // starts off-screen left, faces +X
 
   const headSpotL = new THREE.SpotLight(0xffe9a8, 25, 30, Math.PI / 6, 0.45, 1.4);
   headSpotL.position.set(3.7, 1.05, 0.76);
@@ -211,14 +193,14 @@ export function buildArrival(core) {
   const state = {
     t: 0,
     driveDuration: 4.5,
-    targetX: -2.0,       // final resting X (left of the house)
-    startX: -22,
+    targetX: -11,        // parks on the main road
+    startX: -45,
     arrived: false,
     hornFired: false
   };
 
   // Camera look-at drift: gentle pan toward the truck while it arrives
-  const camTarget = new THREE.Vector3(0, 1.5, 0);
+  const camTarget = new THREE.Vector3(0, 3, 4);
 
   core.onUpdate((dt) => {
     state.t += dt;
@@ -285,11 +267,7 @@ export function buildArrival(core) {
     }
 
     // --- Camera subtle breathing pan ---
-    camera.lookAt(
-      camTarget.x + Math.sin(state.t * 0.25) * 0.4,
-      camTarget.y,
-      camTarget.z
-    );
+    if (!core.userView) camera.lookAt(camTarget.x + Math.sin(state.t * 0.25) * 0.4, camTarget.y, camTarget.z);
   });
 
   // ========================================================================

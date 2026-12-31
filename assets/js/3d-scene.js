@@ -11,7 +11,7 @@ import { BokehPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/j
 import { detectQualityTier } from './3d-utils.js';
 
 export const TIER_SETTINGS = {
-  high:   { dpr: 2,   shadowMap: 2048, shadowType: THREE.PCFSoftShadowMap, antialias: true,  bloom: true,  dof: true  },
+  high:   { dpr: 2,   shadowMap: 2048, shadowType: THREE.PCFSoftShadowMap, antialias: true,  bloom: true,  dof: false },
   medium: { dpr: 1.5, shadowMap: 1024, shadowType: THREE.PCFShadowMap,     antialias: true,  bloom: false, dof: false },
   low:    { dpr: 1,   shadowMap: 512,  shadowType: THREE.BasicShadowMap,   antialias: false, bloom: false, dof: false }
 };
@@ -20,28 +20,28 @@ const ENV_PRESETS = {
   day: {
     hdri: 'assets/3d/hdri/jharkhand_day_1k.hdr',
     exposure: 1.05,
-    sun: { color: 0xfff1d6, intensity: 2.4, pos: [14, 18, 9] },
+    sun: { color: 0xfff1d6, intensity: 2.4, pos: [28, 38, 30] },
     hemi: { sky: 0xdfe7ef, ground: 0x2a1f14, intensity: 0.65 },
     rim: { color: 0xbcd4ff, intensity: 0.7, pos: [-10, 8, -12] },
-    fog: { color: 0x1a1c1f, density: 0.018 },
+    fog: { color: 0xaecbe6, density: 0.004 },
     interiorOn: false
   },
   evening: {
     hdri: 'assets/3d/hdri/jharkhand_evening_1k.hdr',
     exposure: 0.95,
-    sun: { color: 0xffb070, intensity: 1.4, pos: [18, 6, -4] },
+    sun: { color: 0xffb070, intensity: 1.4, pos: [40, 16, 18] },
     hemi: { sky: 0xffb27a, ground: 0x1b130c, intensity: 0.35 },
     rim: { color: 0x7f9cff, intensity: 0.6, pos: [-12, 10, -14] },
-    fog: { color: 0x2a1e1a, density: 0.022 },
+    fog: { color: 0xd9906a, density: 0.005 },
     interiorOn: true
   },
   night: {
     hdri: 'assets/3d/hdri/jharkhand_night_1k.hdr',
     exposure: 0.75,
-    sun: { color: 0x6e86ff, intensity: 0.35, pos: [-12, 18, -10] },
+    sun: { color: 0x6e86ff, intensity: 0.35, pos: [-24, 36, 20] },
     hemi: { sky: 0x1f2a44, ground: 0x0a0a12, intensity: 0.25 },
     rim: { color: 0x4a5f9c, intensity: 0.5, pos: [10, 8, 12] },
-    fog: { color: 0x0a0b1a, density: 0.030 },
+    fog: { color: 0x0a0f24, density: 0.006 },
     interiorOn: true
   }
 };
@@ -69,8 +69,10 @@ export function createSceneCore(canvas, opts = {}) {
   scene.fog = new THREE.FogExp2(0x1a1c1f, 0.018);
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
-  camera.position.set(12, 7, 21);
-  camera.lookAt(0, 1.6, 0);
+  // portrait phones need to stand further back to see the whole property
+  const fit = Math.max(1, 1.25 / Math.max(0.4, canvas.clientWidth / Math.max(1, canvas.clientHeight)));
+  camera.position.set(30 * fit, 19 * fit, 48 * fit);
+  camera.lookAt(0, 3, 4);
 
   const hemi = new THREE.HemisphereLight(0xdfe7ef, 0x2a1f14, 0.65);
   scene.add(hemi);
@@ -80,11 +82,11 @@ export function createSceneCore(canvas, opts = {}) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(settings.shadowMap, settings.shadowMap);
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 80;
-  sun.shadow.camera.left = -22;
-  sun.shadow.camera.right = 22;
-  sun.shadow.camera.top = 22;
-  sun.shadow.camera.bottom = -22;
+  sun.shadow.camera.far = 160;
+  sun.shadow.camera.left = -40;
+  sun.shadow.camera.right = 40;
+  sun.shadow.camera.top = 40;
+  sun.shadow.camera.bottom = -40;
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
@@ -249,6 +251,7 @@ export function createSceneCore(canvas, opts = {}) {
     rim.intensity = preset.rim.intensity;
     rim.position.set(...preset.rim.pos);
     scene.fog = new THREE.FogExp2(preset.fog.color, preset.fog.density);
+    scene.background = new THREE.Color(preset.fog.color);
     interiorLights.visible = preset.interiorOn;
 
     rgbeLoader.load(
