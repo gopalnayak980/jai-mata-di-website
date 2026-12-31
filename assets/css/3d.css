@@ -1197,3 +1197,10 @@ body.jmd3d-in-walkthrough .jmd3d-hotspot-layer { display: none; }
 .jmd3d-walkthrough-overlay.is-active { pointer-events: none; }
 .jmd3d-walkthrough-overlay.is-active > * { pointer-events: auto; }
 body.jmd3d-in-walkthrough #jmd3d-canvas { touch-action: none; }
+
+/* Built / Blueprint / Clay toggle, kept clear of the site header */
+.jmd3d-mode-toggle { position: absolute; top: 7.5rem; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(15,17,19,.72); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(12px); }
+.jmd3d-mode-btn { border: 0; background: transparent; color: #e4e6e8; font: 600 .75rem var(--font-mono, monospace); padding: .5rem .9rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.jmd3d-mode-btn.is-active { background: #F2B705; color: #17110a; }
+.build-showcase-section .jmd3d-daymode-toggle { top: 11rem; }
+body.jmd3d-in-walkthrough .jmd3d-mode-toggle { display: none; }

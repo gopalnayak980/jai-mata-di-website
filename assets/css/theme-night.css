@@ -1,0 +1,125 @@
+/* JAI MATA DI — Night & Gold theme for the whole site. Loaded last; markup unchanged. */
+:root{
+  --color-bg-main:#0a1020; --color-bg-paper:#0e162b; --color-bg-paper-dim:#131d36;
+  --color-bg-surface:#121a30; --color-bg-elevated:#162040;
+  --color-secondary-900:#070c18; --color-secondary-800:#0d1426; --color-secondary-700:#1a2440;
+  --color-text-main:#eef0f6; --color-text-muted:#a9b0c2; --color-text-light:#8a93a8;
+  --color-border:rgba(255,255,255,.1); --color-border-subtle:rgba(255,255,255,.07); --color-border-dark:rgba(255,255,255,.14);
+  --color-accent-gold:#e0b45c;
+  --font-display:'Instrument Serif',Georgia,serif; --font-body:'Manrope','Noto Sans Devanagari',system-ui,sans-serif;
+}
+body{background:#0a1020;color:#eef0f6}
+.site-hazard-bar{height:2px;background:linear-gradient(90deg,transparent,#e0b45c,transparent)}
+.site-header,.site-topbar{background:rgba(10,16,32,.82)!important;backdrop-filter:blur(16px);border-color:rgba(255,255,255,.07)!important}
+h1,h2,h3,h4,.brand-text-group *{font-family:var(--font-display)!important;font-weight:400!important;letter-spacing:.01em!important;text-transform:none!important}
+h1,h2{color:#f4f1ea!important}
+h2 span,h1 span{color:#e0b45c!important;font-style:italic}
+h3,h4{color:#f4f1ea!important}
+section:not(#build){background:#0a1020!important;border-color:rgba(255,255,255,.06)!important}
+section:not(#build):nth-of-type(even){background:linear-gradient(180deg,#0e162b,#0a1020)!important}
+
+/* glass cards everywhere */
+:is(.product-card,.gallery-card,.why-benefit-card,.area-hub-card,.order-calc-card,.contact-slips-card,.hero-showcase-card,.products-guarantee-ribbon,.trust-credibility-bar,.areas-action-banner,.gallery-footer-note,.contact-map-container,.mobile-nav-drawer):not([class*="jmd3d"]){
+  background:linear-gradient(160deg,rgba(36,48,80,.62),rgba(14,21,40,.72))!important;
+  border:1px solid rgba(255,255,255,.1)!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(0,0,0,.38)!important;color:#eef0f6}
+:is(.product-card,.why-benefit-card,.area-hub-card,.contact-slips-card,.order-calc-card) :is(p,li,small,label){color:#a9b0c2}
+:is(.products-catalog-grid,.why-cards-grid,.areas-hub-grid)>*{transition:transform .25s,border-color .25s}
+:is(.why-benefit-card,.area-hub-card):hover{transform:translateY(-8px);border-color:rgba(224,180,92,.55)!important}
+.gallery-card{overflow:hidden}
+
+.btn{border-radius:999px!important}
+.btn-primary,.btn-accent,.btn-gold{background:#e0b45c!important;border-color:#e0b45c!important;color:#17110a!important;box-shadow:none!important}
+.btn-primary *, .btn-accent *, .btn-gold *{color:#17110a!important}
+
+/* calculator + forms */
+:is(input,select,textarea){background:#0b1224!important;color:#eef0f6!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important}
+.order-calc-header,.order-steps-nav,.order-form-body{background:transparent!important}
+#order [class*="option"],#order [class*="choice"],#order [class*="summary"],#order [class*="select-"],#order [class*="box"],#order [class*="preset"],#order [class*="chip"]{background:#0f1830!important;border-color:rgba(255,255,255,.12)!important;color:#eef0f6!important;border-radius:14px}
+#order :is(.selected,.active,.is-active,.is-selected){border-color:#e0b45c!important}
+.gallery-filter-chips>*{border-radius:999px!important}
+
+.site-footer-modern{background:#070c18!important;border-top:1px solid rgba(224,180,92,.25)!important}
+
+/* 3D hero */
+.hero-section{position:relative;min-height:88vh;overflow:hidden}
+#hero3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+.hero-section::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,16,32,.92),rgba(10,16,32,.45) 48%,rgba(10,16,32,0) 70%)}
+.hero-section>.wrap{position:relative;z-index:1}
+.hero-bg-texture,.hero-glow{display:none}
+.hero-section.has-3d .hero-showcase{visibility:hidden;pointer-events:none}
+@media(max-width:900px){
+  .hero-section::after{background:linear-gradient(180deg,rgba(10,16,32,.9),rgba(10,16,32,.55))}
+  .hero-section.has-3d .hero-showcase{display:none}
+}
+
+/* readable links, buttons and contact details on the dark background */
+.desktop-nav .nav-link,.mobile-nav-link{color:#c9cfdf!important}
+.desktop-nav .nav-link:hover,.mobile-nav-link:hover{color:#e0b45c!important}
+.btn-header-call,.btn-secondary,.btn-outline{background:transparent!important;color:#eef0f6!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important}
+.btn-header-call *,.btn-secondary *,.btn-outline *{color:#eef0f6!important}
+.btn-header-wa,.btn-contact-wa,.btn-contact-call,.btn-areas-wa,.btn-areas-call,.btn-directions{border-radius:999px!important}
+.contact-person-slip,.contact-address-block,.order-summary-slip,.products-direct-badge{background:#0f1830!important;border-color:rgba(255,255,255,.12)!important;border-radius:14px!important;color:#eef0f6!important}
+.contact-person-slip *,.contact-address-block *,.products-direct-badge *{color:#eef0f6}
+.contact-address-block .btn-directions{background:#e0b45c!important;color:#17110a!important}
+.contact-address-block .btn-directions *{color:#17110a!important}
+.gallery-filter-chips>*:not(.active):not(.is-active){background:#121a30!important;color:#eef0f6!important;border-color:rgba(255,255,255,.14)!important}
+.contact-person-slip :not(a):not(a *),.contact-address-block :not(a):not(a *){color:#eef0f6!important}
+section:not(#build) :is([class*="-hi"],[class*="bilingual"],[class*="subtitle"],.why-card-num,.contact-person-slip [class*="phone"],.contact-person-slip [class*="number"]){color:#ff9a6b!important}
+
+/* ---------- full-page 3D world ---------- */
+html{background:#0a1020}
+#world{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;display:block}
+html.has-world body{background:transparent}
+html.has-world section:not(#build){background:linear-gradient(180deg,rgba(8,13,28,0) 0,rgba(8,13,28,.18) 30vh,rgba(8,13,28,.55) 55vh)!important;border:0!important}
+html.has-world #hero{background:linear-gradient(90deg,rgba(8,13,28,.85),rgba(8,13,28,.3) 46%,rgba(8,13,28,0) 66%)!important;min-height:100vh}
+html.has-world .hero-section::after{display:none}
+html.has-world .hero-showcase{visibility:hidden;pointer-events:none}
+/* breathing space between sections so the 3D can be seen */
+html.has-world :is(#products,#gallery,#areas,#why,#order,#contact){padding-top:45vh!important}
+@media(max-width:900px){
+  html.has-world #hero{background:linear-gradient(180deg,rgba(8,13,28,.88),rgba(8,13,28,.45))!important}
+  html.has-world .hero-showcase{display:none}
+}
+html.has-world section:not(#build) :is(h2,h3,p){text-shadow:0 2px 14px rgba(4,8,20,.9)}
+
+/* ---------- layout refresh ---------- */
+.jx-progress{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff7a2f,#e0b45c);transform-origin:0 50%;z-index:1500}
+.jx-rail{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:900;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.jx-rail a{display:flex;align-items:center;gap:8px;text-decoration:none}
+.jx-rail i{width:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.35);transition:.25s}
+.jx-rail a.on i{width:30px;background:#e0b45c}
+.jx-rail span{font-size:.7rem;color:#eef0f6;background:rgba(10,16,32,.85);padding:3px 9px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none}
+.jx-rail a:hover span,.jx-rail a:focus-visible span{opacity:1}
+.jx-chip{position:fixed;left:16px;bottom:16px;z-index:900;font-size:.75rem;padding:.6rem 1rem;border-radius:999px;background:rgba(10,16,32,.8);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);color:#eef0f6}
+.jx-chip b{color:#e0b45c;margin-right:.5rem;letter-spacing:.08em}
+body.jmd3d-in-walkthrough :is(.jx-rail,.jx-chip,.jx-progress){display:none}
+
+/* section headings: left aligned, with a gold rule */
+:is(.areas-head-wrap,.why-head-wrap,.contact-head-wrap){text-align:left!important;align-items:flex-start!important;margin-left:0!important;border-left:3px solid #e0b45c;padding-left:1.4rem}
+:is(.areas-head-wrap,.why-head-wrap,.contact-head-wrap) *{text-align:left!important;margin-left:0!important}
+@media(max-width:900px){.jx-rail,.jx-chip{display:none}}
+
+/* ---------- 3D controls ---------- */
+.jx-dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:1600;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(10,16,32,.86);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);max-width:calc(100vw - 16px)}
+.jx-dock button{border:0;background:transparent;color:#eef0f6;font:600 .78rem Manrope,system-ui,sans-serif;padding:.6rem .8rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.jx-dock button b{font-weight:600}
+.jx-dock button.on{background:#e0b45c;color:#17110a}
+.jx-chip{bottom:84px}
+.jx-hint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:1600;font-size:.8rem;color:#fff;background:rgba(10,16,32,.8);padding:.5rem 1rem;border-radius:999px;text-align:center;max-width:92vw}
+.jx-hint:empty{display:none}
+.jx-pad{position:fixed;left:12px;right:12px;bottom:78px;z-index:1600;display:none;grid-template-columns:64px 64px 1fr 56px 64px 64px;gap:8px;align-items:end}
+.jx-pad.open{display:grid}
+.jx-pad button{height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,16,32,.7);color:#fff;font-size:1.2rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.jx-tag{position:fixed;left:0;top:0;z-index:1550;display:none;border:0;background:#e0b45c;color:#17110a;font:800 .75rem Manrope,system-ui,sans-serif;padding:.4rem .8rem;border-radius:999px;cursor:pointer}
+.jx-card{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:1700;width:min(300px,calc(100vw - 32px));padding:1.2rem;border-radius:18px;background:rgba(14,21,40,.96);border:1px solid rgba(224,180,92,.4);color:#eef0f6;display:none}
+.jx-card.open{display:block}
+.jx-card p{color:#a9b0c2;margin:.6rem 0 1rem;font-size:.85rem}
+.jx-card .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#fff;cursor:pointer}
+.jx-card .go,.jx-card .calc{display:block;width:100%;text-align:center;padding:.65rem;border-radius:999px;margin-top:.5rem;font-weight:800;font-size:.8rem;text-decoration:none;cursor:pointer}
+.jx-card .go{background:#22c55e;color:#06210f}
+.jx-card .calc{background:transparent;color:#eef0f6;border:1px solid rgba(255,255,255,.3)}
+/* exploring: only the 3D world and its controls */
+html.jx-explore,html.jx-explore body{overflow:hidden}
+html.jx-explore body>:not(#world):not(.jx-dock):not(.jx-hint):not(.jx-pad):not(.jx-tag):not(.jx-card){visibility:hidden}
+html.jx-explore #world{z-index:1}
+@media(max-width:700px){.jx-dock button b{display:none}.jx-dock button{font-size:1.15rem;padding:.55rem .8rem}}

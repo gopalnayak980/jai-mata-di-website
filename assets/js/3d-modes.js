@@ -13,11 +13,11 @@ export function buildModes(core, sectionEl) {
 
   let currentMode = 'built';
   const originalMaterials = new Map(); // mesh → original material
-  const originalFog = scene.fog;
-  const originalBackground = scene.background;
+  let originalFog = scene.fog;
+  let originalBackground = scene.background;
   const originalClear = renderer.getClearColor(new THREE.Color()).clone(); // ← .clone() fix
   const originalClearAlpha = renderer.getClearAlpha();
-  const originalExposure = renderer.toneMappingExposure;
+  let originalExposure = renderer.toneMappingExposure;
 
   // Cache original materials (once)
   function cacheOriginals() {
@@ -74,13 +74,14 @@ export function buildModes(core, sectionEl) {
     const clayMat = makeClayMaterial();
     scene.traverse((o) => {
       if (o.isMesh) {
+        if (originalMaterials.get(o)?.transparent) return; // glass and water stay see-through
         o.material = clayMat;
       }
     });
-    scene.background = new THREE.Color(0x2a2a2c);
-    scene.fog = new THREE.FogExp2(0x2a2a2c, 0.02);
-    renderer.setClearColor(0x2a2a2c, 1);
-    renderer.toneMappingExposure = 1.1;
+    scene.background = new THREE.Color(0xdfe0e2);
+    scene.fog = new THREE.FogExp2(0xdfe0e2, 0.004);
+    renderer.setClearColor(0xdfe0e2, 1);
+    renderer.toneMappingExposure = 0.85;
     sectionEl.classList.add('jmd3d-mode-clay');
     sectionEl.classList.remove('jmd3d-mode-blueprint');
   }
@@ -100,6 +101,12 @@ export function buildModes(core, sectionEl) {
   // --- Public: set mode ---
   function setMode(mode) {
     if (mode === currentMode) return;
+    // remember the current sky (day / evening / night) before leaving 'built'
+    if (currentMode === 'built') {
+      originalFog = scene.fog;
+      originalBackground = scene.background;
+      originalExposure = renderer.toneMappingExposure;
+    }
     currentMode = mode;
     if (mode === 'blueprint') applyBlueprint();
     else if (mode === 'clay') applyClay();
