@@ -95,6 +95,7 @@ function makeParts() {
     leaf: new THREE.MeshStandardMaterial({ map: leaves, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 })
   };
 }
+export const treeParts = () => (parts = parts || makeParts());
 export function makeTree(x, z, scale = 1) {
   parts = parts || makeParts();
   const tree = new THREE.Group();

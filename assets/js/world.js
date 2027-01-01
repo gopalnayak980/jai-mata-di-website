@@ -33,6 +33,8 @@ function start() {
   document.body.prepend(canvas);
   document.documentElement.classList.add('has-world');
   const phone = innerWidth <= 900;
+  const game = document.documentElement.dataset.game === '1'; // game.html
+  const fogRange = game ? [170, 640] : [140, 420];
   renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1 : 1.5));
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -40,7 +42,8 @@ function start() {
   const scene = new THREE.Scene();
   const dusk = new THREE.Color(0x4a5a90), dark = new THREE.Color(0x070b1c);
   scene.background = dusk.clone();
-  scene.fog = new THREE.Fog(dusk.clone(), 140, 420);
+  scene.fog = new THREE.Fog(dusk.clone(), ...fogRange);
+  scene.userData.fog = fogRange;
   const hemi = new THREE.HemisphereLight(0xaab8e8, 0x55432f, 1.7);
   const sun = new THREE.DirectionalLight(0xffc08a, 3);
   sun.position.set(36, 24, 34);
@@ -62,7 +65,8 @@ function start() {
   scene.add(ground);
 
   const villa = buildVilla(scene);
-  const city = buildCity(scene, phone, renderer);
+  const city = buildCity(scene, phone, renderer, game);
+  if (game) ground.material.map = grain('#78804a', 60, 60, 0.22, 120);
   buildYard(scene);
   buildSite(scene);
   const sky = buildSky(scene);
@@ -118,7 +122,7 @@ function start() {
   hoist.position.set(13, 0, 7);
   scene.add(hoist);
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 700);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 900);
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
@@ -147,6 +151,8 @@ function start() {
       const el = document.getElementById(s.id);
       return el ? { ...s, y: el.getBoundingClientRect().top + scrollY } : null;
     }).filter(Boolean).sort((a, b) => a.y - b.y);
+    // the game page has no sections: rest on a view of the supply yard
+    if (!anchors.length) anchors.push(...[0, 1].map((y) => ({ y, eye: v(-52, 20, 2), look: v(-82, 2, 56), stage: 14, night: 0 })));
     anchors[0].y = 0;
     const end = document.documentElement.scrollHeight - innerHeight;
     anchors[anchors.length - 1].y = Math.min(anchors[anchors.length - 1].y, end);
@@ -183,14 +189,14 @@ function start() {
     }
 
     hoist.visible = shownStage < 14;
-    sign.visible = shownStage === 0 && !extras.exploring();
-    hoist.visible = hoist.visible && !extras.exploring();
+    sign.visible = shownStage === 0 && !extras.exploring() && !game;
+    hoist.visible = hoist.visible && !extras.exploring() && !game;
     const y = 1 + ease(clamp((g - 0.25) / 0.5)) * 11;
     load.position.set(Math.sin(t) * 0.15, y, 0);
     cable.scale.y = 17 - y - 1.2;
     cable.position.set(load.position.x, y + 1.2 + cable.scale.y / 2, 0);
 
-    const chosen = extras.time(); // null = follow scroll, 'day' or 'night'
+    const chosen = extras.time() || (game ? 'day' : null); // null = follow scroll, 'day' or 'night'
     const night = chosen === 'night' ? 1 : chosen === 'day' ? 0 : a.night + (b.night - a.night) * k;
     scene.background.lerpColors(chosen === 'day' ? day : dusk, dark, night);
     const wet = extras.rain();

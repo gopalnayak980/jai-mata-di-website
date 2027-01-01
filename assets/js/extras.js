@@ -1,6 +1,6 @@
 // Day/night, rain, drive-the-truck, delivery game, minimap, drone tour, material tags and sound.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { YARD, SITES, buildJCB, heap, materialLooks } from './yard.js';
+import { YARD, YARD_SOLIDS, SITES, buildJCB, heap, materialLooks } from './yard.js';
 
 const MATERIALS = [
   { key: 'etta', name: 'Eet (Red Clay Bricks)', at: [-17.2, 2.2, 2.5], text: 'Bhatte ki pakki laal eet. Deewar, boundary aur chinai ke liye.' },
@@ -167,7 +167,7 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed, t
     });
   };
   const endJob = () => {
-    scene.fog.near = 140; scene.fog.far = 420;
+    [scene.fog.near, scene.fog.far] = scene.userData.fog;
     job = null;
     beam.visible = arrow.visible = false;
     route.clear(); cargo.clear(); dropped.clear(); tipper.rotation.z = 0;
@@ -264,8 +264,8 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed, t
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const stepJob = (dt) => {
     // clear air for the overview, and no traffic driving through the truck while it tips
-    scene.fog.near = job.phase === 'route' ? 900 : 140;
-    scene.fog.far = job.phase === 'route' ? 2000 : 420;
+    scene.fog.near = job.phase === 'route' ? 900 : scene.userData.fog[0];
+    scene.fog.far = job.phase === 'route' ? 2000 : scene.userData.fog[1];
     job.t += dt;
     if (job.phase === 'load') {
       const work = Math.max(0, job.t - INTRO);
@@ -411,7 +411,7 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed, t
       <a class="calc" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Jai Mata Di Building Material Supplier, Rasoiya Dhamna, Barhi, Hazaribagh 825405')}" target="_blank" rel="noopener">📍 Dukaan ka raasta</a>`;
     card.classList.add('open');
     card.querySelector('.x').onclick = () => card.classList.remove('open');
-    card.querySelector('button.calc').onclick = () => { setMode(null); card.classList.remove('open'); document.getElementById('order')?.scrollIntoView({ behavior: 'smooth' }); };
+    card.querySelector('button.calc').onclick = () => { setMode(null); card.classList.remove('open'); const order = document.getElementById('order'); if (order) order.scrollIntoView({ behavior: 'smooth' }); else location.href = './#order'; };
   };
   const tags = MATERIALS.map((m) => { const b = el('button', 'jx-tag', m.name.split(' ')[0]); b.type = 'button'; b.addEventListener('click', () => open(m)); return { m, b, p: new THREE.Vector3(...m.at) }; });
   const ray = new THREE.Raycaster();
@@ -424,7 +424,7 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed, t
   });
 
   // ---------- driving ----------
-  const solid = [[-23, 23, -16, 19], [YARD.x0, YARD.x1, YARD.z0, YARD.z1], ...city.boxes];
+  const solid = [[-23, 23, -16, 19], ...YARD_SOLIDS, ...city.boxes];
   const blocked = (x, z, h) => {
     if (Math.abs(x) > 262 || z > 150 || z < -300) return true;
     return [3.4, 0, -3.4].some((o) => {

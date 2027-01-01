@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="hi" data-game="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery Game | Jai Mata Di Building Material Supplier</title>
+<meta name="description" content="Jai Mata Di yard se eet, balu aur gitti load karke site tak delivery karne wala 3D game.">
+<link rel="stylesheet" href="assets/css/theme-night.css">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#8fb6dd!important;font-family:Manrope,system-ui,sans-serif}
+  #world{z-index:0!important}
+  .back{position:fixed;left:12px;top:12px;z-index:1800;color:#fff;background:rgba(10,16,32,.85);padding:.55rem .9rem;border-radius:999px;text-decoration:none;font-weight:700;font-size:.8rem}
+  .start{position:fixed;inset:0;z-index:1750;display:flex;align-items:center;justify-content:center;padding:16px}
+  .start[hidden]{display:none}
+  .start div{width:min(360px,100%);padding:1.4rem;border-radius:22px;background:rgba(10,16,32,.9);color:#eef0f6;text-align:center;border:1px solid rgba(224,180,92,.4)}
+  .start h1{margin:0 0 .3rem;font-size:1.5rem}
+  .start p{margin:0 0 1rem;color:#b9c1d6;font-size:.9rem}
+  .start button{display:block;width:100%;margin-top:.6rem;padding:.8rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:800 .9rem Manrope,system-ui,sans-serif;cursor:pointer}
+  .start button.main{background:#e0b45c;border-color:#e0b45c;color:#17110a}
+  html.jx-explore .start,html.jx-explore .back{visibility:visible!important}
+  html.jx-explore .start{display:none}
+  html.jx-explore .jx-hint{top:58px}
+  @media(min-width:701px){html.jx-explore .jx-hint{top:14px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<a class="back" href="./">← Website</a>
+<div class="start"><div>
+  <h1>Jai Mata Di Delivery</h1>
+  <p id="state">Game load ho raha hai…</p>
+  <button class="main" data-go="4" disabled>🎯 Delivery shuru karein</button>
+  <button data-go="3" disabled>🚚 Truck ghumayein</button>
+  <button data-go="5" disabled>🛸 Upar se dekhein</button>
+</div></div>
+<script type="module">
+  import './assets/js/world.js';
+  const start = document.querySelector('.start');
+  const dock = document.querySelector('.jx-dock');
+  if (!dock) document.getElementById('state').textContent = 'Is phone/browser mein 3D nahi chal pa raha.';
+  else {
+    document.getElementById('state').textContent = 'Maal load karwayein aur site tak pahunchayein.';
+    start.querySelectorAll('button').forEach((b) => {
+      b.disabled = false;
+      b.addEventListener('click', (e) => { e.stopPropagation(); start.hidden = true; dock.children[b.dataset.go - 1].click(); });
+    });
+  }
+</script>
+</body>
+</html>

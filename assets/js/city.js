@@ -3,8 +3,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { vehicleFactory } from './vehicles.js';
 import { grain, makeTree, addPoles } from './realism.js';
 import { SITES } from './yard.js';
+import { buildVillage } from './village.js';
 
-export function buildCity(scene, phone, renderer) {
+export function buildCity(scene, phone, renderer, village) {
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
@@ -40,9 +41,11 @@ export function buildCity(scene, phone, renderer) {
     }
   }
   const boxes = [];
+  const d = new THREE.Object3D(), col = new THREE.Color();
+  if (village) buildVillage(scene, lots, boxes, rnd);
+  else {
   const towers = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), [walls, walls, roof, roof, walls, walls], lots.length);
   const caps = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), roof, lots.length);
-  const d = new THREE.Object3D(), col = new THREE.Color();
   const tints = [0xd9cfc0, 0xc7d3e0, 0xe2b79c, 0xb9c4b4, 0xe8e4dc, 0x9fb0c8];
   lots.forEach(([x, z], i) => {
     const far = Math.min(1, Math.hypot(x, z) / 180);
@@ -55,6 +58,7 @@ export function buildCity(scene, phone, renderer) {
     caps.setMatrixAt(i, d.matrix);
   });
   scene.add(towers, caps);
+  }
 
   // roads
   const asphalt = mat(0xffffff, { map: grain('#3a3c40', 60, 2, 0.18, 30) }), line = mat(0xf2c200);

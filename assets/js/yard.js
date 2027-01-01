@@ -73,6 +73,16 @@ export const materialLooks = () => ({
   gitti: std(0xffffff, 0.95, 0, { map: grain('#85888e', 3, 2, 0.3, 40), flatShading: true })
 });
 
+// what the truck cannot pass inside the yard: walls (the gate stays open), heaps and machines
+const { x0: L, x1: R, z0: N, z1: S } = YARD;
+export const YARD_SOLIDS = [
+  [L, L + 16, N - 0.3, N + 0.3], [R - 16, R, N - 0.3, N + 0.3], [L, R, S - 0.3, S + 0.3],
+  [L - 0.3, L + 0.3, N, S], [R - 0.3, R + 0.3, N, S],
+  [-101.6, -90.4, 65.5, 72], [-83.5, -72.5, 64, 75], [-65, -55, 64, 74],
+  [-109, -104, 35, 41], [-109, -101, 43, 49], [-64, -54.5, 37, 45], [-59, -55, 50, 54],
+  [-66, -53, 73.5, 79], [-109, -100, 73, 79], [-71.5, -66.5, 49.5, 54.5]
+];
+
 export function buildYard(scene) {
   const yard = new THREE.Group();
   scene.add(yard);
@@ -93,8 +103,8 @@ export function buildYard(scene) {
   wall(0.5, z1 - z0, x1, (z0 + z1) / 2);
   wall(16, 0.5, x0 + 8, z0); wall(16, 0.5, x1 - 8, z0);
   // company board above the gate, readable from both sides
-  [x0 + 16, x1 - 16].forEach((x) => box(yard, 0.6, 9, 0.6, steel, x, 4.5, z0));
-  [[-0.32, Math.PI], [0.32, 0]].forEach(([o, ry]) => sign(yard, ['JAI MATA DI', 'BUILDING MATERIAL SUPPLIER', 'Rasoiya Dhamna, Barhi  ·  8292624319'], 29, 5.4, (x0 + x1) / 2, 7.2, z0 + o, ry));
+  [x0 + 16, x1 - 16].forEach((x) => box(yard, 0.6, 15, 0.6, steel, x, 7.5, z0));
+  [[-0.32, Math.PI], [0.32, 0]].forEach(([o, ry]) => sign(yard, ['JAI MATA DI', 'BUILDING MATERIAL SUPPLIER', 'Rasoiya Dhamna, Barhi  ·  8292624319'], 29, 5.4, (x0 + x1) / 2, 12.6, z0 + o, ry));
 
   // bricks: neat stacks
   const bricks = [];
