@@ -1,0 +1,83 @@
+/* JAI MATA DI — Night & Gold theme for the whole site. Loaded last; markup unchanged. */
+:root{
+  --color-bg-main:#0a1020; --color-bg-paper:#0e162b; --color-bg-paper-dim:#131d36;
+  --color-bg-surface:#121a30; --color-bg-elevated:#162040;
+  --color-secondary-900:#070c18; --color-secondary-800:#0d1426; --color-secondary-700:#1a2440;
+  --color-text-main:#eef0f6; --color-text-muted:#a9b0c2; --color-text-light:#8a93a8;
+  --color-border:rgba(255,255,255,.1); --color-border-subtle:rgba(255,255,255,.07); --color-border-dark:rgba(255,255,255,.14);
+  --color-accent-gold:#e0b45c;
+  --font-display:'Instrument Serif',Georgia,serif; --font-body:'Manrope','Noto Sans Devanagari',system-ui,sans-serif;
+}
+body{background:#0a1020;color:#eef0f6}
+.site-hazard-bar{height:2px;background:linear-gradient(90deg,transparent,#e0b45c,transparent)}
+.site-header,.site-topbar{background:rgba(10,16,32,.82)!important;backdrop-filter:blur(16px);border-color:rgba(255,255,255,.07)!important}
+h1,h2,h3,h4,.brand-text-group *{font-family:var(--font-display)!important;font-weight:400!important;letter-spacing:.01em!important;text-transform:none!important}
+h1,h2{color:#f4f1ea!important}
+h2 span,h1 span{color:#e0b45c!important;font-style:italic}
+h3,h4{color:#f4f1ea!important}
+section:not(#build){background:#0a1020!important;border-color:rgba(255,255,255,.06)!important}
+section:not(#build):nth-of-type(even){background:linear-gradient(180deg,#0e162b,#0a1020)!important}
+
+/* glass cards everywhere */
+:is(.product-card,.gallery-card,.why-benefit-card,.area-hub-card,.order-calc-card,.contact-slips-card,.hero-showcase-card,.products-guarantee-ribbon,.trust-credibility-bar,.areas-action-banner,.gallery-footer-note,.contact-map-container,.mobile-nav-drawer):not([class*="jmd3d"]){
+  background:linear-gradient(160deg,rgba(36,48,80,.62),rgba(14,21,40,.72))!important;
+  border:1px solid rgba(255,255,255,.1)!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(0,0,0,.38)!important;color:#eef0f6}
+:is(.product-card,.why-benefit-card,.area-hub-card,.contact-slips-card,.order-calc-card) :is(p,li,small,label){color:#a9b0c2}
+:is(.products-catalog-grid,.why-cards-grid,.areas-hub-grid)>*{transition:transform .25s,border-color .25s}
+:is(.why-benefit-card,.area-hub-card):hover{transform:translateY(-8px);border-color:rgba(224,180,92,.55)!important}
+.gallery-card{overflow:hidden}
+
+.btn{border-radius:999px!important}
+.btn-primary,.btn-accent,.btn-gold{background:#e0b45c!important;border-color:#e0b45c!important;color:#17110a!important;box-shadow:none!important}
+.btn-primary *, .btn-accent *, .btn-gold *{color:#17110a!important}
+
+/* calculator + forms */
+:is(input,select,textarea){background:#0b1224!important;color:#eef0f6!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important}
+.order-calc-header,.order-steps-nav,.order-form-body{background:transparent!important}
+#order [class*="option"],#order [class*="choice"],#order [class*="summary"],#order [class*="select-"],#order [class*="box"],#order [class*="preset"],#order [class*="chip"]{background:#0f1830!important;border-color:rgba(255,255,255,.12)!important;color:#eef0f6!important;border-radius:14px}
+#order :is(.selected,.active,.is-active,.is-selected){border-color:#e0b45c!important}
+.gallery-filter-chips>*{border-radius:999px!important}
+
+.site-footer-modern{background:#070c18!important;border-top:1px solid rgba(224,180,92,.25)!important}
+
+/* 3D hero */
+.hero-section{position:relative;min-height:88vh;overflow:hidden}
+#hero3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+.hero-section::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,16,32,.92),rgba(10,16,32,.45) 48%,rgba(10,16,32,0) 70%)}
+.hero-section>.wrap{position:relative;z-index:1}
+.hero-bg-texture,.hero-glow{display:none}
+.hero-section.has-3d .hero-showcase{visibility:hidden;pointer-events:none}
+@media(max-width:900px){
+  .hero-section::after{background:linear-gradient(180deg,rgba(10,16,32,.9),rgba(10,16,32,.55))}
+  .hero-section.has-3d .hero-showcase{display:none}
+}
+
+/* readable links, buttons and contact details on the dark background */
+.desktop-nav .nav-link,.mobile-nav-link{color:#c9cfdf!important}
+.desktop-nav .nav-link:hover,.mobile-nav-link:hover{color:#e0b45c!important}
+.btn-header-call,.btn-secondary,.btn-outline{background:transparent!important;color:#eef0f6!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important}
+.btn-header-call *,.btn-secondary *,.btn-outline *{color:#eef0f6!important}
+.btn-header-wa,.btn-contact-wa,.btn-contact-call,.btn-areas-wa,.btn-areas-call,.btn-directions{border-radius:999px!important}
+.contact-person-slip,.contact-address-block,.order-summary-slip,.products-direct-badge{background:#0f1830!important;border-color:rgba(255,255,255,.12)!important;border-radius:14px!important;color:#eef0f6!important}
+.contact-person-slip *,.contact-address-block *,.products-direct-badge *{color:#eef0f6}
+.contact-address-block .btn-directions{background:#e0b45c!important;color:#17110a!important}
+.contact-address-block .btn-directions *{color:#17110a!important}
+.gallery-filter-chips>*:not(.active):not(.is-active){background:#121a30!important;color:#eef0f6!important;border-color:rgba(255,255,255,.14)!important}
+.contact-person-slip :not(a):not(a *),.contact-address-block :not(a):not(a *){color:#eef0f6!important}
+section:not(#build) :is([class*="-hi"],[class*="bilingual"],[class*="subtitle"],.why-card-num,.contact-person-slip [class*="phone"],.contact-person-slip [class*="number"]){color:#ff9a6b!important}
+
+/* ---------- full-page 3D world ---------- */
+html{background:#0a1020}
+#world{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;display:block}
+html.has-world body{background:transparent}
+html.has-world section:not(#build){background:linear-gradient(180deg,rgba(8,13,28,0) 0,rgba(8,13,28,.18) 30vh,rgba(8,13,28,.55) 55vh)!important;border:0!important}
+html.has-world #hero{background:linear-gradient(90deg,rgba(8,13,28,.85),rgba(8,13,28,.3) 46%,rgba(8,13,28,0) 66%)!important;min-height:100vh}
+html.has-world .hero-section::after{display:none}
+html.has-world .hero-showcase{visibility:hidden;pointer-events:none}
+/* breathing space between sections so the 3D can be seen */
+html.has-world :is(#products,#gallery,#areas,#why,#order,#contact){padding-top:45vh!important}
+@media(max-width:900px){
+  html.has-world #hero{background:linear-gradient(180deg,rgba(8,13,28,.88),rgba(8,13,28,.45))!important}
+  html.has-world .hero-showcase{display:none}
+}
+html.has-world section:not(#build) :is(h2,h3,p){text-shadow:0 2px 14px rgba(4,8,20,.9)}
