@@ -188,6 +188,7 @@ export function buildYard(scene) {
 // JCB backhoe loader. Faces +x. pose(lift, curl) moves the front bucket.
 export function buildJCB() {
   const jcb = new THREE.Group();
+  jcb.name = 'jcb';
   const yellow = std(0xf2b100, 0.32, 0.35), black = std(0x141518, 0.75), steel = std(0x3a3e45, 0.45, 0.8), chrome = std(0xd5d9de, 0.15, 1);
   const glass = std(0x7fa3c0, 0.04, 0.8, { transparent: true, opacity: 0.55 });
   const wheels = [];

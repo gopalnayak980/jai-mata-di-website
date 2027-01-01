@@ -6,6 +6,8 @@ import { buildCity } from './city.js';
 import { buildExtras } from './extras.js';
 import { grain, buildSky } from './realism.js';
 import { buildYard, buildSite } from './yard.js';
+import { buildLighting } from './lighting.js';
+import { buildEffects } from './effects.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -37,6 +39,7 @@ function start() {
   const fogRange = game ? [170, 640] : [140, 420];
   renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1 : 1.5));
   renderer.shadowMap.enabled = true;
+  if (game) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const scene = new THREE.Scene();
@@ -134,7 +137,9 @@ function start() {
   resize();
 
   const extras = buildExtras({ scene, camera, truck, wheels, city, canvas, bed: bedGroup.children[0], tipper: bedGroup });
-  const day = new THREE.Color(0x9fc8f0);
+  const day = new THREE.Color(0x9fc8f0), sunset = new THREE.Color(0xe79a6a);
+  const lighting = game ? buildLighting(renderer, scene, sky) : null;
+  const effects = game ? buildEffects({ renderer, scene, camera, truck, tipper: bedGroup, city, villa, ground, sun, phone }) : null;
   const build = document.getElementById('build');
   const eye = v(0, 0, 0), look = v(0, 0, 0);
   let smooth = null, mx = 0, t = 0;
@@ -197,8 +202,9 @@ function start() {
     cable.position.set(load.position.x, y + 1.2 + cable.scale.y / 2, 0);
 
     const chosen = extras.time() || (game ? 'day' : null); // null = follow scroll, 'day' or 'night'
-    const night = chosen === 'night' ? 1 : chosen === 'day' ? 0 : a.night + (b.night - a.night) * k;
+    const night = chosen === 'night' ? 1 : chosen === 'day' ? 0 : chosen === 'dusk' ? 0.3 : a.night + (b.night - a.night) * k;
     scene.background.lerpColors(chosen === 'day' ? day : dusk, dark, night);
+    if (chosen === 'dusk') scene.background.copy(sunset);
     const wet = extras.rain();
     if (wet) scene.background.multiplyScalar(0.62);
     scene.fog.color.copy(scene.background);
@@ -215,6 +221,13 @@ function start() {
     sun.intensity = (3.6 - night * 3.1) * (wet ? 0.35 : 1);
     hemi.intensity = 2.1 - night * 1.4;
     lamps.forEach((l) => { l.intensity = night * 45; });
+    if (lighting) { // the game page is lit by a real sky photograph
+      const mood = lighting.update(wet ? 'rain' : chosen === 'night' ? 'night' : chosen === 'dusk' ? 'dusk' : 'day');
+      sun.intensity = mood.sun;
+      sun.color.setHex(mood.sunColor);
+      hemi.intensity = mood.hemi;
+      renderer.toneMappingExposure = mood.exposure;
+    }
     if (glassMat) { glassMat.emissive.setHex(0xffb34d); glassMat.emissiveIntensity = night * 0.9; glassMat.opacity = 0.45 + night * 0.4; }
 
     if (!extras.exploring()) {
@@ -228,7 +241,8 @@ function start() {
     } else camera.clearViewOffset();
     city.update(still && !extras.exploring() ? 0 : dt, night, extras.driving() ? truck.position : null);
     extras.update(dt, t, night);
-    renderer.render(scene, camera);
+    if (effects) effects.render(dt, t, { wet, night });
+    else renderer.render(scene, camera);
     window.__world = true;
   });
 }

@@ -30,15 +30,16 @@ export function grain(base, repeatX, repeatY, strength = 0.16, patches = 60) {
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(repeatX, repeatY);
+  t.userData.base = base; // effects.js builds bump maps for these
   return t;
 }
 
 export function buildSky(scene) {
-  const uniforms = { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, cloud: { value: 0.5 }, time: { value: 0 }, light: { value: 1 } };
+  const uniforms = { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, cloud: { value: 0.5 }, time: { value: 0 }, light: { value: 1 }, photo: { value: null }, usePhoto: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms,
+    side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms,
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 top, bottom; uniform float cloud, time, light; varying vec3 d;
+    fragmentShader: `uniform vec3 top, bottom; uniform float cloud, time, light, usePhoto; uniform sampler2D photo; varying vec3 d;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
       float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int k=0;k<5;k++){ v += a*n(p); p *= 2.03; a *= 0.5; } return v; }
@@ -47,7 +48,13 @@ export function buildSky(scene) {
         vec3 c = mix(bottom, top, pow(up, 0.55));
         float m = smoothstep(1.0 - cloud, 1.0 - cloud + 0.35, fbm(d.xz / (d.y + 0.18) * 1.6 + time * 0.012));
         c = mix(c, mix(bottom, vec3(1.0), 0.75 * light), m * smoothstep(0.0, 0.18, d.y) * 0.85);
+        if (usePhoto > 0.0) { // photo overhead, fading into the haze at the horizon
+          vec3 n3 = normalize(d);
+          vec2 uv = vec2(atan(n3.z, n3.x) * 0.15915494 + 0.5, asin(clamp(n3.y, -1.0, 1.0)) * 0.31830989 + 0.5);
+          c = mix(c, texture2D(photo, uv).rgb, usePhoto * smoothstep(0.1, 0.34, n3.y));
+        }
         gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   }));

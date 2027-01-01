@@ -367,9 +367,11 @@ export function buildExtras({ scene, camera, truck, wheels, city, canvas, bed, t
     hint.textContent = mode === 'drive' ? 'Arrow / WASD se chalayein · H = horn · Esc = bahar' : mode === 'drone' ? 'Drone tour · material par tap karein · Esc = bahar' : '';
     canvas.setAttribute('aria-hidden', mode ? 'false' : 'true');
   };
-  button('🌓 <b>Auto</b>', 'Din / raat', (b) => {
-    time = time === null ? 'day' : time === 'day' ? 'night' : null;
-    b.innerHTML = time === 'day' ? '☀️ <b>Din</b>' : time === 'night' ? '🌙 <b>Raat</b>' : '🌓 <b>Auto</b>';
+  button(document.documentElement.dataset.game === '1' ? '☀️ <b>Din</b>' : '🌓 <b>Auto</b>', 'Din / raat', (b) => {
+    const game = document.documentElement.dataset.game === '1';
+    // website: Auto → Din → Raat. Game (starts in daylight): Din → Shaam → Raat
+    time = game ? (time === null || time === 'day' ? 'dusk' : time === 'dusk' ? 'night' : 'day') : time === null ? 'day' : time === 'day' ? 'night' : null;
+    b.innerHTML = { day: '☀️ <b>Din</b>', dusk: '🌇 <b>Shaam</b>', night: '🌙 <b>Raat</b>' }[time] || '🌓 <b>Auto</b>';
   });
   button('🌧️ <b>Baarish</b>', 'Baarish aur badal', (b) => {
     raining = !raining;
